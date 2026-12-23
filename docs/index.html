@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VaverUI — Anime Paper untuk Arch Linux + Hyprland</title>
+  <meta name="description" content="VaverUI adalah rombak UI total EnKIUI / Forest Mint menjadi desktop anime-paper untuk Arch Linux + Hyprland: HUD kertas penuh monitor, paper bar di bawah, Mochi si kelinci kertas, 5 tema, terminal sync, dan aset berlisensi bersih.">
+  <meta name="theme-color" content="#f8f1e1">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VaverUI — Anime Paper untuk Arch Linux + Hyprland">
+  <meta property="og:description" content="Desktop kertas anime di atas Hyprland: paper dock di bawah, HUD bergaya kolase kertas, Mochi, lima tema, dan terminal yang ikut berubah.">
+  <meta property="og:url" content="https://nopvi.github.io/VaverUI/">
+  <meta property="og:image" content="https://nopvi.github.io/VaverUI/screenshots/desktop-hud.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Shippori+Mincho:wght@600;700;800&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='12' fill='%23c94f4f' stroke='%232a2320' stroke-width='4' transform='rotate(-4 32 32)'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23fff8ec' font-family='serif'%3E%E7%B4%99%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#main">Langsung ke konten</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="VaverUI — beranda">
+        <span class="seal" aria-hidden="true">紙</span>
+        <span class="brand-text">VaverUI<small>anime paper desktop</small></span>
+      </a>
+      <nav aria-label="Navigasi utama">
+        <ul class="nav-links">
+          <li><a href="#bar">Bar Bawah</a></li>
+          <li><a href="#fitur">Fitur</a></li>
+          <li><a href="#tema">Tema</a></li>
+          <li><a href="#galeri">Galeri</a></li>
+          <li><a href="#beda">Perubahan</a></li>
+          <li><a href="#instalasi">Instalasi</a></li>
+        </ul>
+      </nav>
+      <a class="btn btn-primary btn-sm header-cta" href="https://github.com/nopvi/VaverUI" target="_blank" rel="noopener">
+        GitHub <span class="gt" aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================================================ HERO -->
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div class="hero-top reveal">
+          <p class="kicker">Anime Paper · Arch Linux + Hyprland</p>
+          <h1>Desktop kertas anime,<br><span class="hl">di atas Hyprland.</span></h1>
+          <p class="hero-lead">
+            <strong>VaverUI</strong> adalah rombak UI total dari EnKIUI / Forest Mint: HUD kertas
+            penuh monitor, <strong>paper bar yang kini bersandar di bawah</strong>, kompanion
+            <strong>Mochi</strong> si kelinci kertas, lima tema, asisten AI, perekam layar, dan
+            terminal yang ikut berganti palet — semua dengan aset berlisensi bersih.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#galeri">Lihat galeri <span aria-hidden="true">↓</span></a>
+            <a class="btn" href="#instalasi">Pasang sekarang</a>
+            <a class="btn btn-ghost" href="#bar">Apa yang baru?</a>
+          </div>
+          <ul class="hero-meta" aria-label="Ringkasan">
+            <li><b>1920×1080</b> eDP-1</li>
+            <li><b>Hyprland</b> 0.57+ · config Lua</li>
+            <li><b>MIT</b> · tanpa aset IP bermasalah</li>
+          </ul>
+        </div>
+
+        <figure class="hero-shot reveal">
+          <span class="tape tape-coral t1" aria-hidden="true"></span>
+          <span class="tape t2" aria-hidden="true"></span>
+          <span class="tape t3" aria-hidden="true"></span>
+          <div class="frame">
+            <img src="screenshots/desktop-hud.png" width="1920" height="1080"
+                 alt="Desktop VaverUI Anime Paper: wallpaper kolase kertas dengan stiker karakter anime CC0, jam besar di tengah atas, kolom cuaca dan agenda di kiri-kanan, kotak AI di bawah tengah, dan paper bar horizontal di bawah dengan workspace 1–6."
+                 fetchpriority="high" data-lightbox data-caption="Desktop VaverUI Anime Paper — paper dock di bawah, HUD kertas penuh monitor, dan Mochi di dekat kotak AI.">
+          </div>
+          <figcaption>VaverUI · Anime Paper · bar bawah · 1920×1080</figcaption>
+        </figure>
+
+        <div class="stats reveal">
+          <div class="stat"><b>5 + auto</b><span>tema live (termasuk Anime Paper)</span></div>
+          <div class="stat"><b>Bottom</b><span>posisi bar default baru</span></div>
+          <div class="stat"><b>37 / 37</b><span>tes unit lulus</span></div>
+          <div class="stat"><b>0 IP</b><span>aset berlisensi terbuka</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= BAR -->
+    <section class="section" id="bar">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Bar pindah ke bawah</p>
+          <h2>Paper bar yang jadi <em>bookmark dock</em>.</h2>
+          <p>
+            Permintaan pertama setelah perombakan: pindahkan bar ke bawah. Sekarang
+            <code>rail_position: "bottom"</code> adalah default — strip kertas horizontal di
+            tepi bawah monitor, sementara pilihan <em>Left edge</em> dan <em>Right edge</em>
+            tetap tersedia di Preferences.
+          </p>
+        </div>
+
+        <div class="bar-grid">
+          <div class="dock-sheet reveal">
+            <span class="tape" aria-hidden="true"></span>
+            <h3>Bar bawah di layar 1920×1080</h3>
+            <div class="dock-frame">
+              <img src="screenshots/bottom-bar-parts.png" width="1240" height="660" loading="lazy"
+                   alt="Paper bar bawah VaverUI dipecah menjadi tiga bagian yang diperbesar: kiri berisi show desktop, workspace 1–6, dan pengalih jendela; tengah berisi label tulisan tangan VAVERUI • ANIME PAPER, tanggal 24 DEC, dan jam 05:49; kanan berisi tombol AI mic, volume, Wi-Fi, Bluetooth, baterai 100%, tema, control hub, power, dan app drawer."
+                   data-lightbox data-caption="Paper dock bawah diperbesar: kiri (workspace & app switcher), tengah (label + jam), kanan (klaster kontrol).">
+            </div>
+            <p style="margin-top:14px">
+              Strip kertas yang sama membentang penuh di tepi bawah layar; popover kontrol
+              muncul tepat di atas klaster kanan. Semua dibuat dengan layer-shell GTK3 + Cairo,
+              bukan waybar.
+            </p>
+          </div>
+
+          <div class="bar-points">
+            <div class="point reveal">
+              <span class="num">1</span>
+              <div>
+                <h4>HUD otomatis naik</h4>
+                <p>Kolom kiri/kanan, kotak AI, Mochi, dan toast mengangkat diri di atas strip 54 px;
+                   anchor layer-shell berpindah ke tepi atas saat dock aktif agar HUD tidak terpotong.</p>
+              </div>
+            </div>
+            <div class="point reveal">
+              <span class="num">2</span>
+              <div>
+                <h4>Popover di atas bar</h4>
+                <p>Volume, brightness, Wi-Fi, power, hub, tema, dan AI chat membuka dari klaster
+                   kanan bar ke atas, tidak lagi di samping kiri layar.</p>
+              </div>
+            </div>
+            <div class="point reveal">
+              <span class="num">3</span>
+              <div>
+                <h4>Ganti posisi tanpa restart</h4>
+                <p>Preferences → General → <strong>Bar position</strong>:
+                   <code>Bottom dock</code> · <code>Left edge</code> · <code>Right edge</code>.
+                   Simpan dan seluruh jendela layer dibangun ulang otomatis.</p>
+              </div>
+            </div>
+            <div class="point reveal">
+              <span class="num">4</span>
+              <div>
+                <h4>Mode vertikal tetap klasik</h4>
+                <p>Di kiri/kanan, bar kembali menjadi bookmark vertikal dengan label tulisan tangan
+                   Kalam yang diputar 90°, seperti paper strip pada ril buku.</p>
+              </div>
+            </div>
+            <div class="point reveal">
+              <span class="num">5</span>
+              <div>
+                <h4>Label &amp; isi bisa diatur</h4>
+                <p>Label <code>VAVERUI • ANIME PAPER</code>, tombol AI, dan seluruh widget HUD
+                   bisa dimatikan lewat <code>~/.config/vaverui/config.json</code> atau Preferences.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== FITUR -->
+    <section class="section" id="fitur">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <p class="kicker">Bukan sekadar ganti wallpaper</p>
+          <h2>Rombak UI penuh, <em>dari akar ke permukaan</em>.</h2>
+          <p>Tipografi, palet, bentuk kartu, maskot, bar, wallpaper, ikon, font, dan terminal
+             semuanya dirombak dalam satu bahasa visual: anime paper.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="card reveal">
+            <span class="mini-tape" aria-hidden="true"></span>
+            <div class="ic-badge"><span class="ic ic-palette" aria-hidden="true"></span></div>
+            <h3>Sistem desain kertas</h3>
+            <p>Permukaan krem <b>#fbf5e9</b>, tinta sumi <b>#2a2320</b>, aksen vermilion
+               <b>#c94f4f</b> dan sakura <b>#e58f9c</b>. Kartu kertas bertepi tinta, pita washi,
+               bayangan offset, dan garis bawah bergelombang gambar tangan.</p>
+            <span class="tag">anime-paper</span>
+          </article>
+
+          <article class="card reveal">
+            <span class="mini-tape" aria-hidden="true"></span>
+            <div class="ic-badge"><span class="ic ic-monitor" aria-hidden="true"></span></div>
+            <h3>Paper bar di bawah</h3>
+            <p>Dock horizontal dengan workspace 1–6, app switcher, label Kalam, jam, dan klaster
+               kontrol. Tersedia tiga posisi; dock bawah jadi default dan HUD ikut menyesuaikan.</p>
+            <span class="tag">rail_position: bottom</span>
+          </article>
+
+          <article class="card reveal">
+            <span class="mini-tape" aria-hidden="true"></span>
+            <div class="ic-badge"><span class="ic ic-heart" aria-hidden="true"></span></div>
+            <h3>Mochi, si kelinci kertas</h3>
+            <p>Maskot baru yang digambar prosedural Cairo — <b>Mochi (Paper Bunny Spirit)</b>,
+               spesies <code>mochi</code>, skin <code>paper-cream</code>. Bisa dipeluk, diberi
+               berry, ikut menari, dan berpikir sendiri. Bulbasaur resmi pensiun.</p>
+            <span class="tag">mochi • paper-cream</span>
+          </article>
+
+          <article class="card reveal">
+            <span class="mini-tape" aria-hidden="true"></span>
+            <div class="ic-badge"><span class="ic ic-flower" aria-hidden="true"></span></div>
+            <h3>Lima tema + auto</h3>
+            <p><b>anime-paper</b> (default), <b>sakura-letter</b>, <b>matcha-sketch</b>,
+               <b>midnight-manga</b>, <b>blueprint-sky</b>, plus <b>auto</b> yang memilih palet
+               kertas terang/gelap dari luminance wallpaper.</p>
+            <span class="tag">semua bisa diganti live</span>
+          </article>
+
+          <article class="card reveal">
+            <span class="mini-tape" aria-hidden="true"></span>
+            <div class="ic-badge"><span class="ic ic-sparkles" aria-hidden="true"></span></div>
+            <h3>HUD lengkap</h3>
+            <p>Jam kaligrafi, cuaca, to-do, now playing, lirik sinkron, focus timer, notifikasi,
+               agenda, meter sistem, catatan tempel, kontribusi GitHub, RSS, dan kotak AI — semua
+               di satu permukaan layer-shell.</p>
+            <span class="tag">vaverui-hud</span>
+          </article>
+
+          <article class="card reveal">
+            <span class="mini-tape" aria-hidden="true"></span>
+            <div class="ic-badge"><span class="ic ic-settings" aria-hidden="true"></span></div>
+            <h3>Preferences 4 tab</h3>
+            <p>General (termasuk <b>Bar position</b> dan label bar), Widgets, Moss, serta
+               AI &amp; Integrations. Semua perubahan tersimpan ke config dan langsung memicu
+               bangun ulang HUD/bar tanpa restart.</p>
+            <span class="tag">vaverui-prefs</span>
+          </article>
+
+          <article class="card reveal">
+            <span class="mini-tape" aria-hidden="true"></span>
+            <div class="ic-badge"><span class="ic ic-pen" aria-hidden="true"></span></div>
+            <h3>Terminal ikut bertema</h3>
+            <p>Kitty memakai <code>vaverui-theme.conf</code> dan Starship memakai palet yang sama.
+               Ganti tema kertas → warna prompt, blok kode, dan latar terminal langsung berubah.</p>
+            <span class="tag">kitty + starship sync</span>
+          </article>
+
+          <article class="card reveal">
+            <span class="mini-tape" aria-hidden="true"></span>
+            <div class="ic-badge"><span class="ic ic-mic" aria-hidden="true"></span></div>
+            <h3>AI, hub, &amp; perekam layar</h3>
+            <p>Asisten FreeLLM/OpenAI-compatible, control hub berisi pintasan cepat, panel volume,
+               brightness, Wi-Fi, power, Docker, dan Smart Home. Perekam layar mendukung audio
+               <b>Mute / System / System + mic</b>.</p>
+            <span class="tag">gpu-screen-recorder</span>
+          </article>
+
+          <article class="card reveal">
+            <span class="mini-tape" aria-hidden="true"></span>
+            <div class="ic-badge"><span class="ic ic-paperclip" aria-hidden="true"></span></div>
+            <h3>Aset bersih &amp; terdokumentasi</h3>
+            <p>Wallpaper kolase kertas, tekstur kertas CC0, ikon Lucide ISC, font OFL, dan
+               stiker karakter domain publik. Tidak ada Pokémon, tidak ada anime IP komersial.
+               Semua tercatat di <code>ASSETS.md</code>.</p>
+            <span class="tag">MIT · OFL · ISC · CC0</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ TEMA -->
+    <section class="section" id="tema">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Satu mesin, lima suasana</p>
+          <h2>Tema yang bisa <em>diganti di tempat</em>.</h2>
+          <p>Setiap tema mendefinisikan token warna untuk CSS GTK, kartu HUD, palet terminal,
+             dan wallpaper overlay — jadi seluruh desktop berubah bersama, bukan cuma accent.</p>
+        </div>
+
+        <div class="theme-grid">
+          <article class="theme-card reveal">
+            <img src="screenshots/theme-sakura-letter.jpg" width="1280" height="720" loading="lazy"
+                 alt="Tema Sakura Letter: kertas pink muda dengan aksen merah muda"
+                 data-lightbox data-caption="Sakura Letter — kertas pink muda, aksen #b84a6a, nuansa surat cinta.">
+            <div class="tc-body">
+              <h3>Sakura Letter <code>#b84a6a</code></h3>
+              <p>Surat cinta kertas sakura dengan tinta merah muda.</p>
+              <div class="swatches" aria-hidden="true">
+                <span style="--c:#fceff0"></span><span style="--c:#b84a6a"></span><span style="--c:#f4c8d0"></span><span style="--c:#3a2a2c"></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card reveal">
+            <img src="screenshots/theme-matcha-sketch.jpg" width="1280" height="720" loading="lazy"
+                 alt="Tema Matcha Sketch: kertas hijau krem dengan aksen hijau matcha"
+                 data-lightbox data-caption="Matcha Sketch — kertas hijau krem, aksen #4e7d5b, seperti sketsa teh matcha.">
+            <div class="tc-body">
+              <h3>Matcha Sketch <code>#4e7d5b</code></h3>
+              <p>Krem kehijauan dengan aksen matcha untuk suasana tenang.</p>
+              <div class="swatches" aria-hidden="true">
+                <span style="--c:#f0f3e7"></span><span style="--c:#4e7d5b"></span><span style="--c:#cfe0c8"></span><span style="--c:#26332a"></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card reveal">
+            <img src="screenshots/theme-midnight-manga.jpg" width="1280" height="720" loading="lazy"
+                 alt="Tema Midnight Manga: latar tinta gelap dengan aksen merah muda terang"
+                 data-lightbox data-caption="Midnight Manga — halaman manga malam bertinta gelap, aksen #ff8080.">
+            <div class="tc-body">
+              <h3>Midnight Manga <code>#ff8080</code></h3>
+              <p>Kertas berubah tinta gelap; aksen merah muda menyala.</p>
+              <div class="swatches" aria-hidden="true">
+                <span style="--c:#1a1922"></span><span style="--c:#ff8080"></span><span style="--c:#3a3340"></span><span style="--c:#f5eee4"></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="theme-card reveal">
+            <img src="screenshots/theme-blueprint-sky.jpg" width="1280" height="720" loading="lazy"
+                 alt="Tema Blueprint Sky: kertas biru sangat muda dengan aksen biru baja"
+                 data-lightbox data-caption="Blueprint Sky — kertas biru pucat, aksen #355c7d, seperti sketsa arsitek.">
+            <div class="tc-body">
+              <h3>Blueprint Sky <code>#355c7d</code></h3>
+              <p>Kertas biru pucat dengan garis tinta biru baja.</p>
+              <div class="swatches" aria-hidden="true">
+                <span style="--c:#eaf1f8"></span><span style="--c:#355c7d"></span><span style="--c:#b9cfe2"></span><span style="--c:#22303c"></span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <p class="theme-note reveal">
+          <span class="dot" aria-hidden="true"></span>
+          Default <b>Anime Paper</b> ada di tangkapan layar utama: kertas krem, tinta sumi, dan hanko vermilion.
+          Tema <b>auto</b> membaca luminance wallpaper lalu memilih palet kertas terang atau ink-gelap.
+        </p>
+      </div>
+    </section>
+
+    <!-- ========================================================== GALERI -->
+    <section class="section" id="galeri">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Diambil langsung dari sesi live</p>
+          <h2>Galeri <em>VaverUI</em>.</h2>
+          <p>Semua tangkapan layar berasal dari desktop nyata (eDP-1, 1920×1080, Hyprland 0.57)
+             setelah tema Anime Paper dan bar bawah dipasang.</p>
+        </div>
+
+        <div class="gallery">
+          <figure class="shot wide reveal">
+            <img src="screenshots/desktop-hud.png" width="1920" height="1080" loading="lazy"
+                 alt="Desktop Anime Paper lengkap dengan bar bawah"
+                 data-lightbox data-caption="Desktop Anime Paper — paper dock di bawah, HUD kertas, dan wallpaper kolase CC0.">
+            <figcaption>Desktop lengkap · paper dock <span>01</span></figcaption>
+          </figure>
+
+          <figure class="shot narrow reveal">
+            <img src="screenshots/ai-mochi-detail.png" width="820" height="400" loading="lazy"
+                 alt="Detail kotak AI dan Mochi"
+                 data-lightbox data-caption="Kotak AI Assistant dan Mochi, si kelinci kertas, di dekat dock.">
+            <figcaption>AI box + Mochi <span>02</span></figcaption>
+          </figure>
+
+          <figure class="shot reveal">
+            <img src="screenshots/control-hub.png" width="1920" height="1080" loading="lazy"
+                 alt="Control hub terbuka di atas klaster kanan paper bar"
+                 data-lightbox data-caption="Control hub muncul di atas klaster kanan bar bawah: Brightness, Play/Pause, Docker, Smart Home, Screen Record, System Settings.">
+            <figcaption>Control hub di atas bar <span>03</span></figcaption>
+          </figure>
+
+          <figure class="shot reveal">
+            <img src="screenshots/preferences.png" width="1920" height="1080" loading="lazy"
+                 alt="Jendela Preferences VaverUI dengan pilihan Bar position: Bottom dock"
+                 data-lightbox data-caption="Preferences — General: Bar position “Bottom dock”, Bar label, dan opasitas kertas.">
+            <figcaption>Preferences · Bar position <span>04</span></figcaption>
+          </figure>
+
+          <figure class="shot reveal">
+            <img src="screenshots/terminal-sync.png" width="980" height="650" loading="lazy"
+                 alt="Jendela kitty bertema kertas krem menampilkan fastfetch dan palet Anime Paper"
+                 data-lightbox data-caption="kitty + Starship sync — latar kertas, teks tinta, aksen vermilion; palet terminal mengikuti tema aktif.">
+            <figcaption>Terminal sync · kitty + Starship <span>05</span></figcaption>
+          </figure>
+
+          <figure class="shot reveal">
+            <img src="screenshots/wallpaper-anime-paper.jpg" width="1600" height="900" loading="lazy"
+                 alt="Wallpaper Anime Paper: kolase kertas krem dengan stiker gadis anime CC0, catatan tempel, dan pita washi"
+                 data-lightbox data-caption="Wallpaper Anime Paper 1920×1080 — kolase kertas, stiker karakter CC0, dan pita washi.">
+            <figcaption>Wallpaper Anime Paper <span>06</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ BEDA -->
+    <section class="section" id="beda">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">EnKIUI / Forest Mint → VaverUI</p>
+          <h2>Apa yang <em>berubah</em>?</h2>
+          <p>Repo lama tetap utuh di <code>forest-mint-hyprland</code> (commit <code>bada2df</code>).
+             VaverUI adalah repositori baru — fork MIT dengan paket, perintah, path, dan aset yang
+             di-rebrand penuh.</p>
+        </div>
+
+        <div class="table-scroll reveal">
+          <table class="diff">
+            <thead>
+              <tr>
+                <th scope="col">Aspek</th>
+                <th scope="col">EnKIUI / Forest Mint (lama)</th>
+                <th scope="col">VaverUI (baru)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Nama &amp; paket</th>
+                <td>EnKIUI · paket <code>forest_mint</code></td>
+                <td><b>VaverUI</b> · paket <code>vaverui</code>; perintah <code>vaverui*</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Bar</th>
+                <td>Rail vertikal kiri berlapis kaca</td>
+                <td><b>Paper dock di bawah (default)</b>; kiri/kanan tetap ada sebagai bookmark vertikal</td>
+              </tr>
+              <tr>
+                <th scope="row">Tema default</th>
+                <td><code>forest-mint</code></td>
+                <td><code>anime-paper</code> + sakura-letter, matcha-sketch, midnight-manga, blueprint-sky, auto</td>
+              </tr>
+              <tr>
+                <th scope="row">Bahasa visual</th>
+                <td>Kaca hijau mint, sudut membulat, gradien</td>
+                <td>Kertas krem, tinta sumi, hanko vermilion, pita washi, kartu potongan kertas, bayangan offset</td>
+              </tr>
+              <tr>
+                <th scope="row">Tipografi</th>
+                <td>Inter</td>
+                <td>Zen Maru Gothic (UI) · Kalam (tulisan tangan) · Shippori Mincho (hanko/display)</td>
+              </tr>
+              <tr>
+                <th scope="row">Kompanion</th>
+                <td>Bulbasaur (maskot Pokémon)</td>
+                <td><b>Mochi</b> — Paper Bunny Spirit, digambar prosedural dengan Cairo</td>
+              </tr>
+              <tr>
+                <th scope="row">Wallpaper &amp; aset</th>
+                <td>Wallpaper hijau, aset tanpa lisensi jelas</td>
+                <td>Wallpaper anime paper 1920×1080, CC0/OFL/ISC/MIT, terdokumentasi di <code>ASSETS.md</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Terminal</th>
+                <td>Palet kitty/Starship Forest Mint</td>
+                <td><code>vaverui-theme.conf</code> + palet Starship mengikuti tema kertas aktif</td>
+              </tr>
+              <tr>
+                <th scope="row">Path &amp; integrasi</th>
+                <td><code>~/.config/forest-mint</code>, <code>require("forest-mint")</code></td>
+                <td><code>~/.config/vaverui</code>, <code>~/.local/share/vaverui</code>, <code>require("vaverui")</code>, namespace <code>vaverui-hud/rail/panel</code></td>
+              </tr>
+              <tr>
+                <th scope="row">Backup &amp; repo</th>
+                <td>Repo asli dipertahankan utuh</td>
+                <td>Backup pra-perubahan di <code>~/Backups/pre-vaverui-20261224-051550</code>; repo baru <code>~/VaverUI</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================== INSTALASI -->
+    <section class="section" id="instalasi">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Arch Linux + Hyprland 0.57+</p>
+          <h2>Pasang, lalu pindahkan bar ke <em>mana pun</em>.</h2>
+          <p>Installer idempoten: menyalin paket, memasang font OFL, menyemai config, menulis
+             <code>vaverui.lua</code>, dan menambahkan include tema ke kitty.</p>
+        </div>
+
+        <div class="install-grid">
+          <div class="code-stack">
+            <div class="code-card reveal">
+              <div class="code-head"><i></i><i></i><i></i><span>terminal</span>
+                <button class="copy-btn" type="button" data-copy="#code-install">salin</button>
+              </div>
+              <pre id="code-install"><span class="c"># 1. clone repo baru lalu pasang</span>
+git clone https://github.com/nopvi/VaverUI.git ~/VaverUI
+cd ~/VaverUI
+./install.sh
+
+<span class="c"># 2. jalankan sekarang tanpa menunggu relogin</span>
+~/.local/bin/vaverui --daemon &amp;</pre>
+            </div>
+
+            <div class="code-card reveal">
+              <div class="code-head"><i></i><i></i><i></i><span>~/.config/vaverui/config.json</span>
+                <button class="copy-btn" type="button" data-copy="#code-config">salin</button>
+              </div>
+              <pre id="code-config">{
+  <span class="p">"theme"</span>: <span class="k">"anime-paper"</span>,
+  <span class="p">"rail_position"</span>: <span class="k">"bottom"</span>,
+  <span class="p">"rail_label"</span>: <span class="k">"VAVERUI • ANIME PAPER"</span>,
+  <span class="p">"surface_opacity"</span>: 0.8,
+  <span class="p">"moss"</span>: {
+    <span class="p">"name"</span>: <span class="k">"Mochi"</span>,
+    <span class="p">"species"</span>: <span class="k">"mochi"</span>,
+    <span class="p">"skin"</span>: <span class="k">"paper-cream"</span>
+  }
+}</pre>
+            </div>
+
+            <div class="code-card reveal">
+              <div class="code-head"><i></i><i></i><i></i><span>perintah harian</span>
+                <button class="copy-btn" type="button" data-copy="#code-cli">salin</button>
+              </div>
+              <pre id="code-cli">vaverui-prefs              <span class="c"># buka Preferences</span>
+vaverui panel hub          <span class="c"># control hub di atas bar</span>
+vaverui panel theme        <span class="c"># pemilih tema cepat</span>
+vaverui wallpaper          <span class="c"># pasang wallpaper Anime Paper</span>
+vaverui record system      <span class="c"># rekam layar + audio sistem</span>
+vaverui toggle-rail        <span class="c"># sembunyikan / tampilkan bar</span>
+vaverui status             <span class="c"># status JSON daemon</span>
+vaverui stop               <span class="c"># hentikan daemon</span></pre>
+            </div>
+          </div>
+
+          <div>
+            <ol class="steps reveal">
+              <li><strong>Backup dulu.</strong> Sebelum perubahan, konfigurasi desktop dan repo lama
+                  dicadangkan ke <code>~/Backups/pre-vaverui-20261224-051550</code> beserta
+                  <code>SHA256SUMS</code>.</li>
+              <li><strong>Jalankan installer.</strong> <code>./install.sh</code> menyalin aplikasi
+                  ke <code>~/.local/share/vaverui</code>, wrapper ke <code>~/.local/bin</code>,
+                  dan font ke <code>~/.local/share/fonts/vaverui</code>.</li>
+              <li><strong>Integrasi Hyprland.</strong> Fragmen <code>vaverui.lua</code> ditulis ke
+                  <code>~/.config/hypr</code> dan <code>require("vaverui")</code> ditambahkan ke
+                  <code>hyprland.lua</code> di antara penanda <code>-- vaverui: begin/end</code>.</li>
+              <li><strong>Terminal &amp; config.</strong> Include <code>vaverui-theme.conf</code>
+                  ditambahkan ke <code>kitty.conf</code>; config disemai di
+                  <code>~/.config/vaverui</code> tanpa menimpa yang sudah ada.</li>
+              <li><strong>Ubah bar.</strong> Buka <code>vaverui-prefs</code> → General →
+                  Bar position → <b>Bottom dock</b> / Left edge / Right edge → Save &amp; Apply.
+                  HUD dan popover menyesuaikan seketika.</li>
+            </ol>
+
+            <ul class="req-chips reveal" aria-label="Kebutuhan">
+              <li>Arch Linux</li>
+              <li>Hyprland 0.57+ (Lua)</li>
+              <li>python3</li>
+              <li>gtk3</li>
+              <li>gtk-layer-shell</li>
+              <li>python-gobject</li>
+              <li>python-cairo</li>
+              <li>python-pil</li>
+              <li>python-numpy</li>
+              <li>fontconfig</li>
+              <li>opsional: kitty</li>
+              <li>opsional: starship</li>
+              <li>opsional: awww / swww</li>
+              <li>opsional: gpu-screen-recorder</li>
+              <li>opsional: swaync</li>
+              <li>opsional: playerctl</li>
+              <li>opsional: nmcli</li>
+            </ul>
+
+            <div class="note reveal">
+              <span class="tape" aria-hidden="true"></span>
+              <strong>Punya Forest Mint lama?</strong> Nonaktifkan baris
+              <code>require("forest-mint")</code> di <code>hyprland.lua</code> dan hentikan daemon
+              lama sebelum menjalankan <code>vaverui --daemon</code>. Backup dapat dipulihkan dengan
+              <code>tar --zstd -xf desktop-configs.tar.zst -C ~</code>.
+            </div>
+
+            <table class="cmd-table reveal" aria-label="Ringkasan tabel">
+              <thead>
+                <tr><th scope="col">Berkas</th><th scope="col">Fungsi</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>vaverui/hud.py</code></td><td>HUD kertas penuh monitor (Cairo + layer-shell)</td></tr>
+                <tr><td><code>vaverui/rail.py</code></td><td>Paper bar: dock bawah, kiri, atau kanan</td></tr>
+                <tr><td><code>vaverui/themes.py</code></td><td>Token tema, CSS GTK, skin Mochi, normalisasi posisi bar</td></tr>
+                <tr><td><code>vaverui/prefs.py</code></td><td>Jendela Preferences 4 tab</td></tr>
+                <tr><td><code>vaverui/terminal.py</code></td><td>Palet &amp; sinkronisasi kitty + Starship</td></tr>
+                <tr><td><code>vaverui/moss_render.py</code></td><td>Mochi (Paper Bunny Spirit) prosedural</td></tr>
+                <tr><td><code>assets/</code></td><td>Wallpaper, tekstur, washi, ikon, font OFL, art CC0</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== LISENSI -->
+    <section class="section" id="lisensi">
+      <div class="wrap">
+        <div class="section-head center reveal">
+          <p class="kicker">Bersih &amp; terdokumentasi</p>
+          <h2>Semua aset punya <em>lisensi jelas</em>.</h2>
+          <p>Tidak ada lagi sprite Pokémon atau gambar anime tanpa izin. Rincian lengkap ada di
+             <code>ASSETS.md</code> di repositori.</p>
+        </div>
+
+        <div class="license-grid">
+          <div class="license-card reveal">
+            <b>MIT</b>
+            <h3>Kode &amp; UI</h3>
+            <p>VaverUI © 2026 nopvi; fork dari EnKIUI © 2026 Chetan Upare dengan lisensi MIT yang sama.</p>
+          </div>
+          <div class="license-card reveal">
+            <b>OFL 1.1</b>
+            <h3>Font</h3>
+            <p>Zen Maru Gothic, Kalam, Shippori Mincho (Google Fonts). Berkas lisensi di <code>assets/fonts/licenses/</code>.</p>
+          </div>
+          <div class="license-card reveal">
+            <b>ISC</b>
+            <h3>Ikon</h3>
+            <p>Lucide Icons (subset SVG di <code>assets/icons/lucide/</code>); lisensi disertakan.</p>
+          </div>
+          <div class="license-card reveal">
+            <b>CC0</b>
+            <h3>Tekstur &amp; art</h3>
+            <p>Tekstur kertas ambientCG Paper001/004/006; karakter anime publicdomainq.net via Wikimedia Commons.</p>
+          </div>
+        </div>
+
+        <p class="credit-line reveal">
+          Font oleh Google Fonts · ikon oleh Lucide · tekstur oleh ambientCG · stiker oleh publicdomainq.net ·
+          dibuat ulang dengan ♥ oleh <a href="https://github.com/nopvi" target="_blank" rel="noopener">nopvi</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="seal" aria-hidden="true">紙</span>
+          <span>VaverUI<small>anime paper untuk Arch Linux + Hyprland</small></span>
+        </div>
+        <ul class="footer-links">
+          <li><a href="#bar">Bar Bawah</a></li>
+          <li><a href="#fitur">Fitur</a></li>
+          <li><a href="#tema">Tema</a></li>
+          <li><a href="#galeri">Galeri</a></li>
+          <li><a href="#instalasi">Instalasi</a></li>
+          <li><a href="https://github.com/nopvi/VaverUI" target="_blank" rel="noopener">GitHub ↗</a></li>
+        </ul>
+        <p class="footer-note">
+          VaverUI adalah fork MIT dari EnKIUI (© 2026 Chetan Upare). Repo lama
+          <code>forest-mint-hyprland</code> dipertahankan utuh. Semua merek dagang milik pemiliknya masing-masing.
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- lightbox -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau gambar" hidden>
+    <button class="lb-btn lb-close" type="button" data-lb-close aria-label="Tutup pratinjau">✕</button>
+    <button class="lb-btn lb-prev" type="button" data-lb-prev aria-label="Gambar sebelumnya">‹</button>
+    <button class="lb-btn lb-next" type="button" data-lb-next aria-label="Gambar berikutnya">›</button>
+    <div class="lightbox-inner">
+      <img id="lb-img" src="" alt="">
+      <p class="lightbox-cap" id="lb-cap"></p>
+    </div>
+  </div>
+
+  <script src="site.js"></script>
+</body>
+</html>

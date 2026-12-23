@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# VaverUI live data / CLI backend.
+set -euo pipefail
+SELF="${BASH_SOURCE[0]}"
+while [ -L "$SELF" ]; do
+  DIR="$(cd -P "$(dirname "$SELF")" && pwd)"
+  SELF="$(readlink "$SELF")"
+  [[ "$SELF" != /* ]] && SELF="$DIR/$SELF"
+done
+BIN_DIR="$(cd -P "$(dirname "$SELF")" && pwd)"
+ROOT=""
+for cand in "${VAVERUI_HOME:-}" "$BIN_DIR/.." "$HOME/.local/share/vaverui"; do
+  if [ -n "$cand" ] && [ -f "$cand/vaverui/__init__.py" ]; then
+    ROOT="$(cd -P "$cand" && pwd)"
+    break
+  fi
+done
+if [ -z "$ROOT" ]; then
+  echo "vaverui-data: cannot locate the vaverui package (set VAVERUI_HOME)" >&2
+  exit 1
+fi
+export PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m vaverui.data_cli "$@"
