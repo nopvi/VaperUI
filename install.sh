@@ -200,6 +200,7 @@ windowrulev2 = center, class:^(vaverui-prefs)$
 windowrulev2 = size 900 720, class:^(vaverui-prefs)$
 layerrule = blur, vaverui-panel
 layerrule = noanim, vaverui-panel
+bind = SUPER ALT, Space, exec, $HOME/.local/bin/vaverui panel apps
 bind = SUPER ALT, A, exec, $HOME/.local/bin/vaverui toggle-ai
 bind = SUPER ALT, F, exec, $HOME/.local/bin/vaverui toggle-focus
 bind = SUPER ALT, H, exec, $HOME/.local/bin/vaverui toggle-widgets

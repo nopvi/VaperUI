@@ -528,6 +528,17 @@ h1 .hl {
   padding: 1px 5px;
   border-radius: 5px;
 }
+kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82em;
+  color: var(--ink);
+  background: #fffaf0;
+  border: 1.5px solid var(--line-strong);
+  border-bottom-width: 2.5px;
+  border-radius: 5px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
 
 /* --------------------------------------------------------------- features */
 .features-grid {

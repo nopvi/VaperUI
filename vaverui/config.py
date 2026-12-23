@@ -60,6 +60,7 @@ CONFIG_DOCS = {
     "rss_feeds": ("Optional list of RSS feeds", 'JSON array of {"label": "...", "url": "..."}'),
     "rail_label": ("Handwritten label on the paper bar", "e.g. VAVERUI • ANIME PAPER"),
     "rail_position": ("Where the paper bar sits", "bottom (dock) | left | right"),
+    "app_menu_pinned": ("Apps pinned to the Start menu grid", 'JSON array of .desktop IDs/names e.g. ["firefox.desktop", "kitty.desktop"]'),
     "theme": ("Color scheme preset", "anime-paper | sakura-letter | matcha-sketch | midnight-manga | blueprint-sky | auto"),
     "theme_colors": ("Custom color overrides", "JSON object: accent, accent_soft, accent_fg, muted, text, surface_rgb"),
     "surface_opacity": ("Paper backdrop opacity (0.45-0.95)", "default 0.80"),

@@ -30,6 +30,7 @@
       <nav aria-label="Navigasi utama">
         <ul class="nav-links">
           <li><a href="#bar">Bar Bawah</a></li>
+          <li><a href="#start">Start Menu</a></li>
           <li><a href="#fitur">Fitur</a></li>
           <li><a href="#tema">Tema</a></li>
           <li><a href="#galeri">Galeri</a></li>
@@ -83,7 +84,7 @@
         <div class="stats reveal">
           <div class="stat"><b>5 + auto</b><span>tema live (termasuk Anime Paper)</span></div>
           <div class="stat"><b>Bottom</b><span>posisi bar default baru</span></div>
-          <div class="stat"><b>37 / 37</b><span>tes unit lulus</span></div>
+          <div class="stat"><b>47 / 47</b><span>tes unit lulus</span></div>
           <div class="stat"><b>0 IP</b><span>aset berlisensi terbuka</span></div>
         </div>
       </div>
@@ -109,7 +110,7 @@
             <h3>Bar bawah di layar 1920×1080</h3>
             <div class="dock-frame">
               <img src="screenshots/bottom-bar-parts.png" width="1240" height="660" loading="lazy"
-                   alt="Paper bar bawah VaverUI dipecah menjadi tiga bagian yang diperbesar: kiri berisi show desktop, workspace 1–6, dan pengalih jendela; tengah berisi label tulisan tangan VAVERUI • ANIME PAPER, tanggal 24 DEC, dan jam 05:49; kanan berisi tombol AI mic, volume, Wi-Fi, Bluetooth, baterai 100%, tema, control hub, power, dan app drawer."
+                   alt="Paper bar bawah VaverUI dipecah menjadi tiga bagian yang diperbesar: kiri berisi show desktop, workspace 1–6, dan pengalih jendela; tengah berisi label tulisan tangan VAVERUI • ANIME PAPER, tanggal 24 DEC, dan jam 05:49; kanan berisi tombol AI mic, volume, Wi-Fi, Bluetooth, baterai 100%, tema, control hub, power, dan Start menu."
                    data-lightbox data-caption="Paper dock bawah diperbesar: kiri (workspace & app switcher), tengah (label + jam), kanan (klaster kontrol).">
             </div>
             <p style="margin-top:14px">
@@ -166,6 +167,80 @@
       </div>
     </section>
 
+    <!-- =========================================================== START -->
+    <section class="section" id="start">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <p class="kicker">Baru — pengganti wofi</p>
+          <h2>Menu aplikasi ala <em>Windows Start</em>.</h2>
+          <p>Tombol aplikasi di ujung kanan dock kini membuka Start menu kertas bawaan
+             VaverUI, bukan wofi/rofi lagi. Semua aplikasi dibaca dari file <code>.desktop</code>
+             XDG (user, sistem, Flatpak, Snap), diurutkan, dan ditampilkan dengan ikon aslinya.</p>
+        </div>
+
+        <div class="bar-grid">
+          <div class="dock-sheet reveal">
+            <span class="tape" aria-hidden="true"></span>
+            <h3>Start menu di atas paper dock</h3>
+            <div class="dock-frame">
+              <img src="screenshots/start-menu.jpg" width="720" height="840" loading="lazy"
+                   alt="Start menu VaverUI: kotak pencarian, 12 tile pinned, daftar 29 aplikasi, serta footer nopvi/Preferences dan tombol Power"
+                   data-lightbox data-caption="Start menu VaverUI — pencarian langsung, tile pinned 6 kolom, daftar semua aplikasi, plus Preferences dan Power.">
+            </div>
+            <p style="margin-top:14px">Kotak pencarian langsung fokus saat menu dibuka;
+               <kbd>↑</kbd>/<kbd>↓</kbd> memilih hasil, <kbd>Enter</kbd> meluncurkan,
+               <kbd>Esc</kbd> menutup.</p>
+          </div>
+
+          <div class="bar-points">
+            <div class="point reveal">
+              <span class="num">1</span>
+              <div>
+                <h4>Pencarian instan</h4>
+                <p>Cari berdasarkan nama, nama generik, komentar, dan kata kunci <code>.desktop</code>;
+                   hasil diurutkan dari kecocokan terbaik dan mendukung pencocokan fuzzy.</p>
+              </div>
+            </div>
+            <div class="point reveal">
+              <span class="num">2</span>
+              <div>
+                <h4>Tile pinned + semua app</h4>
+                <p>Grid 6 kolom berisi 12 pintasan favorit (bisa diatur lewat
+                   <code>app_menu_pinned</code>), lalu daftar alfabetis seluruh aplikasi beserta
+                   deskripsi singkatnya.</p>
+              </div>
+            </div>
+            <div class="point reveal">
+              <span class="num">3</span>
+              <div>
+                <h4>Peluncuran yang rapi</h4>
+                <p>Field code <code>%f</code>, <code>%U</code>, <code>%i</code>, <code>%c</code>,
+                   <code>%k</code> di-ekspansi; aplikasi <code>Terminal=true</code> otomatis dibungkus
+                   terminal tema VaverUI, dan proses dijalankan terpisah dari daemon.</p>
+              </div>
+            </div>
+            <div class="point reveal">
+              <span class="num">4</span>
+              <div>
+                <h4>Footer preferensi &amp; power</h4>
+                <p>Profil pengguna membuka Preferences; tombol Power membuka panel power VaverUI
+                   (lock, logout, suspend, restart, power off).</p>
+              </div>
+            </div>
+            <div class="point reveal">
+              <span class="num">5</span>
+              <div>
+                <h4>Pintasan &amp; fallback</h4>
+                <p><code>SUPER + R</code>, <code>SUPER + ALT + Space</code>, atau
+                   <code>vaverui launcher</code>. Ingin tetap memakai wofi/fuzzel? Setel
+                   <code>VAVERUI_LAUNCHER</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- =========================================================== FITUR -->
     <section class="section" id="fitur">
       <div class="wrap">
@@ -191,8 +266,9 @@
             <span class="mini-tape" aria-hidden="true"></span>
             <div class="ic-badge"><span class="ic ic-monitor" aria-hidden="true"></span></div>
             <h3>Paper bar di bawah</h3>
-            <p>Dock horizontal dengan workspace 1–6, app switcher, label Kalam, jam, dan klaster
-               kontrol. Tersedia tiga posisi; dock bawah jadi default dan HUD ikut menyesuaikan.</p>
+            <p>Dock horizontal dengan workspace 1–6, app switcher, label Kalam, jam, klaster
+               kontrol, dan Start menu ala Windows di ujung kanan. Tersedia tiga posisi; dock
+               bawah jadi default dan HUD ikut menyesuaikan.</p>
             <span class="tag">rail_position: bottom</span>
           </article>
 
@@ -249,8 +325,9 @@
             <span class="mini-tape" aria-hidden="true"></span>
             <div class="ic-badge"><span class="ic ic-mic" aria-hidden="true"></span></div>
             <h3>AI, hub, &amp; perekam layar</h3>
-            <p>Asisten FreeLLM/OpenAI-compatible, control hub berisi pintasan cepat, panel volume,
-               brightness, Wi-Fi, power, Docker, dan Smart Home. Perekam layar mendukung audio
+            <p>Start menu dengan pencarian, tile pinned, dan daftar semua app; asisten
+               FreeLLM/OpenAI-compatible; control hub berisi panel volume, brightness, Wi-Fi,
+               power, Docker, dan Smart Home. Perekam layar mendukung audio
                <b>Mute / System / System + mic</b>.</p>
             <span class="tag">gpu-screen-recorder</span>
           </article>
@@ -520,6 +597,7 @@ cd ~/VaverUI
                 <button class="copy-btn" type="button" data-copy="#code-cli">salin</button>
               </div>
               <pre id="code-cli">vaverui-prefs              <span class="c"># buka Preferences</span>
+vaverui launcher           <span class="c"># Start menu ala Windows</span>
 vaverui panel hub          <span class="c"># control hub di atas bar</span>
 vaverui panel theme        <span class="c"># pemilih tema cepat</span>
 vaverui wallpaper          <span class="c"># pasang wallpaper Anime Paper</span>
@@ -646,6 +724,7 @@ vaverui stop               <span class="c"># hentikan daemon</span></pre>
         </div>
         <ul class="footer-links">
           <li><a href="#bar">Bar Bawah</a></li>
+          <li><a href="#start">Start Menu</a></li>
           <li><a href="#fitur">Fitur</a></li>
           <li><a href="#tema">Tema</a></li>
           <li><a href="#galeri">Galeri</a></li>

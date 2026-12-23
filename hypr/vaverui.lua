@@ -102,7 +102,8 @@ hl.layer_rule({
 
 -- Optional keybinds (SUPER + ALT + ...).  Delete this block if you prefer to
 -- bind the commands yourself; every action is also available via IPC:
---   vaverui panel <hub|volume|brightness|wifi|power|theme|widgets|docker|smarthome|moss|ai>
+--   vaverui panel <apps|hub|volume|brightness|wifi|power|theme|widgets|docker|smarthome|moss|ai>
+hl.bind("SUPER + ALT + Space", hl.dsp.exec_cmd(bin .. " panel apps"))
 hl.bind("SUPER + ALT + A",     hl.dsp.exec_cmd(bin .. " toggle-ai"))
 hl.bind("SUPER + ALT + F",     hl.dsp.exec_cmd(bin .. " toggle-focus"))
 hl.bind("SUPER + ALT + H",     hl.dsp.exec_cmd(bin .. " toggle-widgets"))

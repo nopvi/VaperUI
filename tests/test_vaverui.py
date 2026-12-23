@@ -547,10 +547,10 @@ class RailLauncherTests(unittest.TestCase):
     def test_top_launcher_removed(self):
         rail_src = (ROOT / "vaverui" / "rail.py").read_text(encoding="utf-8")
         themes_src = (ROOT / "vaverui" / "themes.py").read_text(encoding="utf-8")
-        # The top circular launcher button was removed; the bottom app drawer stays.
+        # The top circular launcher button was removed; the bottom Start menu stays.
         self.assertNotIn('make_button("launcher"', rail_src)
         self.assertNotIn(".fm-rail-launcher", themes_src)
-        self.assertIn("App drawer", rail_src)
+        self.assertIn("Start menu", rail_src)
 
     def test_rail_positions_include_bottom_dock_default(self):
         from vaverui.themes import RAIL_POSITIONS, normalize_rail_position
@@ -1015,6 +1015,207 @@ class InstallerTests(unittest.TestCase):
         self.assertIn("include mywife-theme.conf", kitty_after)
         self.assertIn("font_size 12", kitty_after)
 
+
+
+class AppMenuTests(unittest.TestCase):
+    """Headless tests for the Windows-style Start menu backend (appmenu.py)."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="vaverui-start-"))
+        self.root = self.tmp / "user-apps"
+        self.root.mkdir()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _desktop(self, name, body):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body, encoding="utf-8")
+        return path
+
+    def test_parse_desktop_entries_filters_and_nested_ids(self):
+        from vaverui import appmenu
+        self._desktop("firefox.desktop", "[Desktop Entry]\nType=Application\nName=Firefox\n"
+                      "GenericName=Web Browser\nComment=Browse the web\nExec=true %u\n"
+                      "Icon=firefox\nCategories=Network;WebBrowser;\nKeywords=internet;web;\n")
+        self._desktop("kitty.desktop", "[Desktop Entry]\nType=Application\nName=kitty\n"
+                      "Exec=true\nTerminal=true\n")
+        self._desktop("hidden.desktop", "[Desktop Entry]\nType=Application\nName=Hidden\n"
+                      "Exec=true\nNoDisplay=true\n")
+        self._desktop("hidden-flag.desktop", "[Desktop Entry]\nType=Application\nName=Gone\n"
+                      "Exec=true\nHidden=true\n")
+        self._desktop("link.desktop", "[Desktop Entry]\nType=Link\nName=Link\nURL=https://x\n")
+        self._desktop("xfce.desktop", "[Desktop Entry]\nType=Application\nName=XFCE Only\n"
+                      "Exec=true\nOnlyShowIn=XFCE;\n")
+        self._desktop("nothl.desktop", "[Desktop Entry]\nType=Application\nName=No HL\n"
+                      "Exec=true\nNotShowIn=Hyprland;\n")
+        self._desktop("badtry.desktop", "[Desktop Entry]\nType=Application\nName=Bad\n"
+                      "Exec=true\nTryExec=/nonexistent/vaverui-tool\n")
+        self._desktop("noexec.desktop", "[Desktop Entry]\nType=Application\nName=NoExec\n")
+        self._desktop("missing.desktop", "[Desktop Entry]\nType=Application\nName=MissingBin\n"
+                      "Exec=vaverui-binary-that-does-not-exist --flag\n")
+        self._desktop("nested/deep/editor.desktop",
+                      "[Desktop Entry]\nType=Application\nName=Editor\nName[fr]=Éditeur\n"
+                      "GenericName=Text Editor\nExec=true %F\nIcon=accessories-text-editor\n"
+                      "Path=/tmp\nTerminal=false\n")
+        with mock.patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "Hyprland"}):
+            entries = appmenu.list_desktop_entries([self.root])
+        by_id = {e["id"]: e for e in entries}
+        self.assertEqual(sorted(by_id), ["editor.desktop" if False else "firefox.desktop", "kitty.desktop", "nested-deep-editor.desktop"])
+        fx = by_id["firefox.desktop"]
+        self.assertEqual(fx["name"], "Firefox")
+        self.assertEqual(fx["generic"], "Web Browser")
+        self.assertEqual(fx["comment"], "Browse the web")
+        self.assertEqual(fx["icon"], "firefox")
+        self.assertEqual(fx["keywords"], ["internet", "web"])
+        self.assertFalse(fx["terminal"])
+        self.assertTrue(by_id["kitty.desktop"]["terminal"])
+        ed = by_id["nested-deep-editor.desktop"]
+        self.assertEqual(ed["name"], "Editor")  # localized keys ignored
+        self.assertEqual(ed["generic"], "Text Editor")
+        self.assertEqual(ed["path"], "/tmp")
+        self.assertEqual([e["name"] for e in entries], ["Editor", "Firefox", "kitty"])
+
+    def test_user_override_and_hidden_mask_system_copy(self):
+        from vaverui import appmenu
+        sysdir = self.tmp / "sys-apps"
+        sysdir.mkdir()
+        (sysdir / "foo.desktop").write_text(
+            "[Desktop Entry]\nType=Application\nName=System Foo\nExec=true\n", encoding="utf-8")
+        (sysdir / "bar.desktop").write_text(
+            "[Desktop Entry]\nType=Application\nName=System Bar\nExec=true\n", encoding="utf-8")
+        self._desktop("foo.desktop", "[Desktop Entry]\nType=Application\nName=User Foo\nExec=true\n")
+        self._desktop("bar.desktop", "[Desktop Entry]\nType=Application\nName=System Bar\n"
+                      "Exec=true\nHidden=true\n")
+        entries = appmenu.list_desktop_entries([self.root, sysdir])
+        self.assertEqual([(e["id"], e["name"]) for e in entries], [("foo.desktop", "User Foo")])
+
+    def test_exec_field_codes_expansion(self):
+        from vaverui import appmenu
+        entry = {"name": "My App", "icon": "myicon", "file": "/usr/share/applications/my.desktop"}
+        self.assertEqual(
+            appmenu.expand_exec("myapp --file %f --icon %i %c %k %% %U", entry),
+            ["myapp", "--file", "--icon", "--icon", "myicon", "My App",
+             "/usr/share/applications/my.desktop", "%"],
+        )
+        self.assertEqual(appmenu.expand_exec("app --name=%c --desk=%k --pct=100%%", entry),
+                         ["app", "--name=My App", "--desk=/usr/share/applications/my.desktop", "--pct=100%"])
+        self.assertEqual(appmenu.expand_exec("app %F %u", entry), ["app"])
+        self.assertEqual(appmenu.expand_exec("", entry), [])
+        self.assertEqual(appmenu.expand_exec("app %i", {"name": "NoIcon"}), ["app"])
+        # Quoted arguments survive shlex splitting.
+        self.assertEqual(appmenu.expand_exec('sh -c "echo hello %u"', entry),
+                         ["sh", "-c", "echo hello"])
+
+    def test_search_ranking_and_fuzzy(self):
+        from vaverui import appmenu
+        entries = [
+            {"id": "a.desktop", "name": "Firefox", "generic": "Web Browser", "keywords": ["internet"], "comment": "Browse the web"},
+            {"id": "b.desktop", "name": "Files", "generic": "File Manager", "keywords": ["nautilus"], "comment": "Access files"},
+            {"id": "c.desktop", "name": "kitty", "generic": "Terminal emulator", "keywords": [], "comment": "Fast terminal"},
+            {"id": "d.desktop", "name": "Google Chrome", "generic": "Web Browser", "keywords": [], "comment": "Internet"},
+        ]
+        self.assertEqual(appmenu.search_entries(entries, ""), entries)
+        self.assertEqual(appmenu.search_entries(entries, "  "), entries)
+        self.assertEqual(appmenu.search_entries(entries, "firefox")[0]["id"], "a.desktop")
+        self.assertEqual(appmenu.search_entries(entries, "chrome")[0]["id"], "d.desktop")
+        self.assertEqual(appmenu.search_entries(entries, "web browser")[0]["id"], "a.desktop")
+        self.assertEqual(appmenu.search_entries(entries, "file manager")[0]["id"], "b.desktop")
+        self.assertEqual(appmenu.search_entries(entries, "nautilus")[0]["id"], "b.desktop")
+        self.assertEqual(appmenu.search_entries(entries, "frefx")[0]["id"], "a.desktop")
+        self.assertEqual(appmenu.search_entries(entries, "zzzz-nope"), [])
+
+    def test_resolve_pinned_order_dedupe_and_fill(self):
+        from vaverui import appmenu
+        entries = [
+            {"id": "alpha.desktop", "name": "Alpha"},
+            {"id": "beta.desktop", "name": "Beta"},
+            {"id": "gamma.desktop", "name": "Gamma"},
+            {"id": "delta.desktop", "name": "Delta"},
+        ]
+        got = appmenu.resolve_pinned(entries, ["gamma.desktop", "Alpha", "missing.desktop", "gamma", "beta.desktop"], limit=4)
+        self.assertEqual([e["id"] for e in got], ["gamma.desktop", "alpha.desktop", "beta.desktop", "delta.desktop"])
+        self.assertEqual([e["id"] for e in appmenu.resolve_pinned(entries, [], limit=2)], ["alpha.desktop", "beta.desktop"])
+        self.assertEqual([e["id"] for e in appmenu.resolve_pinned(entries, ["zzz"], limit=2)], ["alpha.desktop", "beta.desktop"])
+        self.assertEqual(appmenu.resolve_pinned(entries, appmenu.DEFAULT_PINNED, limit=0), [])
+
+    def test_launch_desktop_entry_spawns_detached_process(self):
+        from vaverui import appmenu
+        workdir = self.tmp / "work"
+        workdir.mkdir()
+        entry = {"id": "foo.desktop", "name": "Foo", "icon": "foo", "file": "/x/foo.desktop",
+                 "exec": "foo --open %u", "path": str(workdir), "terminal": False}
+        with mock.patch("vaverui.appmenu.subprocess.Popen") as popen:
+            ok = appmenu.launch_desktop_entry(entry)
+        self.assertTrue(ok)
+        popen.assert_called_once()
+        args, kwargs = popen.call_args
+        self.assertEqual(args[0], ["foo", "--open"])
+        self.assertEqual(kwargs["cwd"], str(workdir))
+        self.assertTrue(kwargs["start_new_session"])
+        self.assertIs(kwargs["stdin"], subprocess.DEVNULL)
+        self.assertIs(kwargs["stdout"], subprocess.DEVNULL)
+        self.assertIs(kwargs["stderr"], subprocess.DEVNULL)
+
+    def test_launch_terminal_entries_uses_kitty_or_terminal_e(self):
+        from vaverui import appmenu
+        entry = {"id": "btop.desktop", "name": "btop", "icon": "btop", "file": "/x/btop.desktop",
+                 "exec": "btop", "path": "", "terminal": True}
+        with mock.patch.dict(os.environ, {"TERMINAL": "kitty", "HOME": str(self.tmp)}), \
+             mock.patch("vaverui.appmenu.subprocess.Popen") as popen:
+            self.assertTrue(appmenu.launch_desktop_entry(entry))
+        args, kwargs = popen.call_args
+        self.assertEqual(args[0], ["kitty", "--directory", str(self.tmp), "btop"])
+        self.assertIsNone(kwargs["cwd"])
+        with mock.patch.dict(os.environ, {"TERMINAL": "alacritty", "HOME": str(self.tmp)}), \
+             mock.patch("vaverui.appmenu.subprocess.Popen") as popen:
+            self.assertTrue(appmenu.launch_desktop_entry(entry))
+        args, kwargs = popen.call_args
+        self.assertEqual(args[0], ["alacritty", "-e", "btop"])
+
+    def test_launch_failures_return_false(self):
+        from vaverui import appmenu
+        entry = {"id": "foo.desktop", "name": "Foo", "exec": "foo", "file": "/x/foo.desktop"}
+        with mock.patch("vaverui.appmenu.subprocess.Popen", side_effect=OSError("boom")):
+            self.assertFalse(appmenu.launch_desktop_entry(entry))
+        self.assertFalse(appmenu.launch_desktop_entry({"exec": "", "name": "Empty"}))
+        with mock.patch.dict(os.environ, {"TERMINAL": "", "PATH": "/nonexistent"}), \
+             mock.patch("vaverui.appmenu.subprocess.Popen") as popen:
+            term_entry = dict(entry, terminal=True)
+            self.assertFalse(appmenu.launch_desktop_entry(term_entry))
+            popen.assert_not_called()
+
+    def test_start_menu_wiring_and_css(self):
+        app_src = (ROOT / "vaverui" / "app.py").read_text(encoding="utf-8")
+        panels_src = (ROOT / "vaverui" / "panels.py").read_text(encoding="utf-8")
+        themes_src = (ROOT / "vaverui" / "themes.py").read_text(encoding="utf-8")
+        cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+        self.assertIn('"apps": StartMenuPanel', panels_src)
+        self.assertIn("class StartMenuPanel(PopoverBase)", panels_src)
+        self.assertIn('add_class(btn, "fm-start-tile")', panels_src)
+        # Built-in menu replaces wofi unless VAVERUI_LAUNCHER overrides it.
+        self.assertIn('os.environ.get("VAVERUI_LAUNCHER"', app_src)
+        self.assertIn('self.open_panel("apps")', app_src)
+        self.assertIn('"launcher": "open-panel:apps"', app_src)
+        self.assertIn('"apps": "open-panel:apps"', app_src)
+        self.assertIn(".fm-start-tile", themes_src)
+        self.assertIn(".fm-start-app", themes_src)
+        self.assertIn(".fm-start-search", themes_src)
+        self.assertIn(".fm-start-search-hint", themes_src)
+        self.assertIn('label("Search apps...", ("fm-start-search-hint",))', panels_src)
+        self.assertEqual(cfg["app_menu_pinned"][0], "firefox.desktop")
+        self.assertIn("app_menu_pinned", (ROOT / "vaverui" / "config.py").read_text(encoding="utf-8"))
+        lua = (ROOT / "hypr" / "vaverui.lua").read_text(encoding="utf-8")
+        self.assertIn("panel apps", lua)
+        self.assertIn("SUPER + ALT + Space", lua)
+
+    @unittest.skipUnless(HAVE_GTK, "GTK 3 typelibs not available")
+    def test_start_menu_panel_class_registered(self):
+        from vaverui import panels
+        self.assertIs(panels.PANEL_CLASSES.get("apps"), panels.StartMenuPanel)
+        self.assertEqual(panels.StartMenuPanel.name, "apps")
+        self.assertTrue(panels.StartMenuPanel.wants_keyboard)
 
 if __name__ == "__main__":
     unittest.main()

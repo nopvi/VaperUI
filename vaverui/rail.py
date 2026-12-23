@@ -255,9 +255,9 @@ class RailWindow(Gtk.Window):
         self.power_btn.set_halign(Gtk.Align.CENTER)
         self.power_btn.set_valign(Gtk.Align.CENTER)
 
-        # App drawer
+        # Start menu (Windows-style app launcher)
         self.apps_btn = make_button("apps", 17, ("fm-rail-apps",),
-                                    self.app.launch_launcher, "App drawer")
+                                    self.app.launch_launcher, "Start menu")
         self.apps_btn.set_halign(Gtk.Align.CENTER)
         self.apps_btn.set_valign(Gtk.Align.CENTER)
 

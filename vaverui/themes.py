@@ -376,6 +376,155 @@ window.fm-transparent, window.fm-transparent:backdrop {{
     border-color: {danger_border};
     color: {danger};
 }}
+/* Windows-style Start menu (apps popover) */
+.fm-start-title {{
+    color: {t['accent']};
+    font-family: "Kalam", "Zen Maru Gothic", cursive;
+    font-size: {fs(20)};
+    font-weight: 700;
+}}
+.fm-start-sub {{
+    color: {t['muted']};
+    font-size: {fs(10.5)};
+    font-weight: 600;
+    margin-bottom: {px(3)};
+}}
+.fm-start-count {{
+    color: {t['muted']};
+    font-size: {fs(10.5)};
+    font-weight: 600;
+}}
+.fm-start-search {{
+    font-size: {fs(13.5)};
+    padding: {px(9)} {px(12)};
+    border-radius: {px(12)};
+}}
+.fm-start-search-hint {{
+    color: {_rgba(t['muted'], 0.82)};
+    font-size: {fs(13.5)};
+}}
+.fm-start-scroll scrollbar {{ min-width: {px(8)}; }}
+.fm-start-scroll scrollbar slider {{ min-width: {px(6)}; background-color: {_rgba(t['accent'], 0.48)}; }}
+.fm-start-sec {{ font-size: {fs(12.5)}; }}
+.fm-start-hint {{ color: {t['muted']}; font-size: {fs(10.2)}; font-weight: 500; }}
+.fm-start-tile {{
+    background-color: transparent;
+    background-image: none;
+    border: 1.5px solid transparent;
+    border-radius: {px(11)};
+    padding: {px(7)} {px(5)} {px(6)} {px(5)};
+    min-height: {px(68)};
+    box-shadow: none;
+    text-shadow: none;
+}}
+.fm-start-tile:hover {{
+    background-color: {_rgba(t['accent'], 0.13)};
+    border-color: {_rgba(ink, 0.30)};
+}}
+.fm-start-tile:active {{ background-color: {_rgba(t['accent'], 0.24)}; }}
+.fm-start-tile-name {{
+    color: {t['text']};
+    font-size: {fs(10.8)};
+    font-weight: 600;
+}}
+.fm-start-divider {{
+    background-color: {_rgba(ink, 0.16)};
+    min-height: 1px;
+    margin: {px(1)} 0;
+}}
+.fm-start-app {{
+    background-color: transparent;
+    background-image: none;
+    border: 1.5px solid transparent;
+    border-radius: {px(9)};
+    padding: {px(6)} {px(9)};
+    box-shadow: none;
+    text-shadow: none;
+    min-height: 0;
+}}
+.fm-start-app:hover {{
+    background-color: {_rgba(t['accent'], 0.10)};
+    border-color: {_rgba(ink, 0.20)};
+}}
+.fm-start-app.fm-start-selected {{
+    background-color: {_rgba(t['accent'], 0.18)};
+    border-color: {_rgba(ink, 0.36)};
+}}
+.fm-start-app-name {{
+    color: {t['text']};
+    font-size: {fs(12.5)};
+    font-weight: 600;
+}}
+.fm-start-app-gen {{
+    color: {t['muted']};
+    font-size: {fs(10.2)};
+    font-weight: 400;
+}}
+.fm-start-empty {{
+    color: {t['muted']};
+    font-size: {fs(12)};
+    padding: {px(20)} {px(8)};
+}}
+.fm-start-footer {{
+    border-top: 1.5px solid {_rgba(ink, 0.16)};
+    padding-top: {px(6)};
+    margin-top: {px(1)};
+}}
+.fm-start-user {{
+    background-color: transparent;
+    background-image: none;
+    border: 1.5px solid transparent;
+    border-radius: {px(10)};
+    padding: {px(4)} {px(10)} {px(4)} {px(4)};
+    box-shadow: none;
+    text-shadow: none;
+    min-height: 0;
+}}
+.fm-start-user:hover {{
+    background-color: {_rgba(t['accent'], 0.12)};
+    border-color: {_rgba(ink, 0.26)};
+}}
+.fm-start-avatar {{
+    background-color: {t['accent']};
+    color: {t['accent_fg']};
+    border: 2px solid {_rgba(ink, 0.55)};
+    border-radius: 99px;
+    min-width: {px(24)};
+    min-height: {px(24)};
+    padding: 0;
+    font-family: "Kalam", "Zen Maru Gothic", cursive;
+    font-size: {fs(15)};
+    font-weight: 700;
+}}
+.fm-start-user-name {{
+    color: {t['text']};
+    font-family: "Kalam", "Zen Maru Gothic", cursive;
+    font-size: {fs(13)};
+    font-weight: 700;
+}}
+.fm-start-user-sub {{
+    color: {t['muted']};
+    font-size: {fs(9.8)};
+    font-weight: 500;
+}}
+.fm-start-power {{
+    background-color: {_rgba(t['accent'], 0.10)};
+    background-image: none;
+    border: 1.5px solid {_rgba(ink, 0.34)};
+    border-radius: {px(10)};
+    padding: {px(6)} {px(12)};
+    color: {t['text']};
+    font-size: {fs(12)};
+    font-weight: 700;
+    box-shadow: none;
+    text-shadow: none;
+    min-height: 0;
+}}
+.fm-start-power:hover {{
+    background-color: {danger_bg};
+    border-color: {danger_border};
+    color: {danger};
+}}
 .fm-rec-option {{ padding: {px(8)} {px(10)}; }}
 .fm-rec-title {{ font-size: {fs(12.5)}; font-weight: 600; }}
 .fm-rec-detail {{ color: {t['muted']}; font-size: {fs(10.5)}; font-weight: 400; }}

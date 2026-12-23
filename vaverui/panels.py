@@ -5,6 +5,7 @@ the rail (or at the cursor for Moss's context menu / centred for the add-item
 dialogs).  Widgets use the generated CSS from ``themes.build_gtk_css``.
 """
 
+import getpass
 import os
 import time
 
@@ -12,9 +13,12 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
+gi.require_version("GdkPixbuf", "2.0")
+gi.require_version("Pango", "1.0")
 gi.require_version("GtkLayerShell", "0.1")
-from gi.repository import Gdk, GLib, Gtk, GtkLayerShell  # noqa: E402
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk, GtkLayerShell, Pango  # noqa: E402
 
+from . import appmenu  # noqa: E402
 from .gtk_util import (  # noqa: E402
     add_class,
     clear_container,
@@ -24,6 +28,8 @@ from .gtk_util import (  # noqa: E402
     make_button,
     make_progress,
     make_status_dot,
+    remove_class,
+    resolve_icon,
 )
 from .recorder import RECORDER_MODES, format_elapsed, mode_info  # noqa: E402
 from .themes import LAYOUT_PRESETS, THEME_PRESETS  # noqa: E402
@@ -1222,7 +1228,538 @@ class InputPanel(PopoverBase):
         self.app.submit_input(kind, text)
 
 
+# ------------------------------------------------------------- start menu
+_APP_ICON_CACHE = {}
+
+
+def _resolve_icon_file(icon):
+    """Find an icon file for an absolute or relative path icon name."""
+    raw = str(icon or "").strip()
+    if not raw:
+        return None
+    expanded = os.path.expanduser(raw)
+    candidates = [expanded]
+    base_candidates = [expanded]
+    for base in ("/usr/share/pixmaps", "/usr/local/share/pixmaps"):
+        base_candidates.append(os.path.join(base, os.path.basename(expanded)))
+    if not os.path.splitext(expanded)[1]:
+        for ext in (".png", ".svg", ".xpm"):
+            for base in base_candidates:
+                candidates.append(base + ext)
+    for cand in candidates:
+        try:
+            if os.path.isfile(cand):
+                return cand
+        except Exception:
+            continue
+    return None
+
+
+def _load_app_icon_pixbuf(icon, size):
+    icon = str(icon or "").strip()
+    size = max(8, int(size))
+    key = (icon, size)
+    if key in _APP_ICON_CACHE:
+        return _APP_ICON_CACHE[key]
+    pix = None
+    try:
+        theme = Gtk.IconTheme.get_default()
+    except Exception:
+        theme = None
+
+    if icon:
+        icon_file = _resolve_icon_file(icon)
+        if icon_file:
+            try:
+                pix = GdkPixbuf.Pixbuf.new_from_file_at_size(icon_file, size, size)
+            except Exception:
+                pix = None
+        if pix is None and theme is not None:
+            names = [icon]
+            if os.path.splitext(icon)[1].lower() in (".png", ".svg", ".xpm"):
+                names.append(os.path.splitext(icon)[0])
+            for name in names:
+                try:
+                    info = theme.lookup_icon(name, size, Gtk.IconLookupFlags.FORCE_SIZE)
+                    if info is None:
+                        continue
+                    loaded = info.load_icon()
+                    if loaded is None:
+                        continue
+                    if loaded.get_width() != size or loaded.get_height() != size:
+                        loaded = loaded.scale_simple(size, size, GdkPixbuf.InterpType.BILINEAR)
+                    pix = loaded
+                    break
+                except Exception:
+                    continue
+    if pix is None and theme is not None:
+        for fallback in ("application-x-executable", "application-x-executable-symbolic",
+                         "system-run", "system-run-symbolic"):
+            try:
+                info = theme.lookup_icon(fallback, size, Gtk.IconLookupFlags.FORCE_SIZE)
+                if info is None:
+                    continue
+                loaded = info.load_icon()
+                if loaded is None:
+                    continue
+                if loaded.get_width() != size or loaded.get_height() != size:
+                    loaded = loaded.scale_simple(size, size, GdkPixbuf.InterpType.BILINEAR)
+                pix = loaded
+                break
+            except Exception:
+                continue
+    _APP_ICON_CACHE[key] = pix
+    return pix
+
+
+def _app_icon_image(icon, size):
+    pix = _load_app_icon_pixbuf(icon, size)
+    if pix is not None:
+        img = Gtk.Image.new_from_pixbuf(pix)
+    else:
+        img = icon_image(["application-x-executable-symbolic", "application-x-executable"], size)
+    try:
+        img.set_pixel_size(int(size))
+    except Exception:
+        pass
+    return img
+
+
+class StartMenuPanel(PopoverBase):
+    """Windows-style Start menu anchored above the paper dock.
+
+    Search box + pinned tile grid + all-apps list + footer (preferences and
+    power).  Search filters live, Up/Down move the selection and Enter launches
+    the selected app.  Entries come from XDG .desktop files (see appmenu.py).
+    """
+
+    name = "apps"
+    default_width = 600
+    wants_keyboard = True
+    anchor_mode = "rail"
+    COLUMNS = 6
+    PIN_LIMIT = 12
+
+    def __init__(self, app, at=None):
+        scale = float(getattr(app, "ui_scale", 1.0) or 1.0)
+        self._scale = max(0.80, min(1.35, scale))
+        self.default_width = int(round(600 * self._scale))
+        super().__init__(app, at)
+        self._entries = []
+        self._pinned = []
+        self._visible = []
+        self._rows = {}
+        self._selected = 0
+        self._query = ""
+        self._navigated = False
+        self._launching = False
+        self.set_title("VaverUI Start")
+        self._build_ui()
+        self.refresh()
+        GLib.idle_add(self._grab_entry)
+
+    def _s(self, value):
+        return max(1, int(round(float(value) * self._scale)))
+
+    # ------------------------------------------------------------- building
+    def _build_ui(self):
+        self.outer.set_spacing(self._s(8))
+
+        hdr = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=self._s(8))
+        title = label("START", ("fm-start-title",))
+        sub = label("VaverUI app menu", ("fm-start-sub",))
+        sub.set_valign(Gtk.Align.END)
+        self.count_lbl = label("", ("fm-start-count",), xalign=1.0)
+        self.count_lbl.set_halign(Gtk.Align.END)
+        self.count_lbl.set_valign(Gtk.Align.END)
+        hdr.pack_start(title, False, False, 0)
+        hdr.pack_start(sub, False, False, 0)
+        hdr.pack_end(self.count_lbl, False, False, 0)
+        self.outer.pack_start(hdr, False, False, 0)
+
+        # GtkEntry hides its native placeholder while focused, so draw a
+        # paper-style hint over the entry instead (stays visible until typed).
+        self.search_area = Gtk.Overlay()
+        self.entry = Gtk.Entry()
+        add_class(self.entry, "fm-entry", "fm-start-search")
+        self.entry.set_placeholder_text("")
+        self.entry.set_icon_from_icon_name(
+            Gtk.EntryIconPosition.PRIMARY,
+            resolve_icon(["system-search-symbolic", "edit-find-symbolic", "system-search"]),
+        )
+        self.entry.set_icon_activatable(Gtk.EntryIconPosition.PRIMARY, False)
+        self._clear_icon = resolve_icon(["edit-clear-symbolic", "edit-clear"])
+        self.entry.set_icon_tooltip_text(Gtk.EntryIconPosition.SECONDARY, "Clear search")
+        self.entry.connect("icon-press", self._on_icon_press)
+        self.entry.connect("changed", self._on_search_changed)
+        self.entry.connect("activate", self._on_activate)
+        self.entry.connect("key-press-event", self._on_entry_key)
+        self._search_hint = label("Search apps...", ("fm-start-search-hint",))
+        self._search_hint.set_halign(Gtk.Align.START)
+        self._search_hint.set_valign(Gtk.Align.CENTER)
+        self._search_hint.set_margin_start(self._s(36))
+        self.search_area.add(self.entry)
+        self.search_area.add_overlay(self._search_hint)
+        try:
+            self.search_area.set_overlay_pass_through(self._search_hint, True)
+        except Exception:
+            pass
+        self.outer.pack_start(self.search_area, False, False, 0)
+
+        self.sw = Gtk.ScrolledWindow()
+        self.sw.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        self.sw.set_shadow_type(Gtk.ShadowType.NONE)
+        add_class(self.sw, "fm-scroll", "fm-start-scroll")
+        try:
+            self.sw.set_overlay_scrolling(False)
+        except Exception:
+            pass
+        mon_h = int(self.monitor.get("height", 1080) or 1080)
+        rail_h = int(getattr(self.app, "rail_w", 54) or 54)
+        max_body = mon_h - rail_h - self._s(180) - 30
+        max_body = max(self._s(200), min(self._s(520), max_body))
+        self.sw.set_max_content_height(max_body)
+        self.sw.set_propagate_natural_height(True)
+        self.content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self._s(8))
+        self.sw.add(self.content)
+        self.outer.pack_start(self.sw, False, False, 0)
+
+        # Pinned shortcuts grid
+        self.pinned_section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self._s(5))
+        ph = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=self._s(6))
+        ph.pack_start(label("PINNED", ("fm-sec-header", "fm-start-sec")), False, False, 0)
+        self.pinned_hint = label("", ("fm-start-hint",), xalign=1.0)
+        self.pinned_hint.set_halign(Gtk.Align.END)
+        ph.pack_end(self.pinned_hint, False, False, 0)
+        self.pinned_section.pack_start(ph, False, False, 0)
+        self.pinned_grid = Gtk.Grid()
+        self.pinned_grid.set_column_homogeneous(True)
+        self.pinned_grid.set_hexpand(True)
+        self.pinned_grid.set_column_spacing(self._s(2))
+        self.pinned_grid.set_row_spacing(self._s(2))
+        self.pinned_section.pack_start(self.pinned_grid, False, False, 0)
+        self.content.pack_start(self.pinned_section, False, False, 0)
+
+        self.divider = Gtk.Separator(orientation=Gtk.Orientation.HORIZONTAL)
+        add_class(self.divider, "fm-start-divider")
+        self.content.pack_start(self.divider, False, False, 0)
+
+        # All apps / search results
+        self.all_section = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self._s(4))
+        ah = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=self._s(6))
+        self.all_title = label("ALL APPS", ("fm-sec-header", "fm-start-sec"))
+        self.all_count = label("", ("fm-start-hint",), xalign=1.0)
+        self.all_count.set_halign(Gtk.Align.END)
+        ah.pack_start(self.all_title, False, False, 0)
+        ah.pack_end(self.all_count, False, False, 0)
+        self.all_section.pack_start(ah, False, False, 0)
+        self.all_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self._s(1))
+        self.all_section.pack_start(self.all_box, False, False, 0)
+        self.content.pack_start(self.all_section, False, False, 0)
+
+        # Footer: user / preferences + power
+        footer = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=self._s(6))
+        add_class(footer, "fm-start-footer")
+        try:
+            user = (os.environ.get("USER") or getpass.getuser() or "user").strip()
+        except Exception:
+            user = "user"
+        user = user or "user"
+        avatar = Gtk.Label(label=user[:1].upper())
+        add_class(avatar, "fm-start-avatar")
+        avatar.set_valign(Gtk.Align.CENTER)
+        avatar.set_halign(Gtk.Align.CENTER)
+        u_labels = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        u_labels.set_valign(Gtk.Align.CENTER)
+        u_labels.pack_start(label(user, ("fm-start-user-name",)), False, False, 0)
+        u_labels.pack_start(label("Preferences", ("fm-start-user-sub",)), False, False, 0)
+        u_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=self._s(8))
+        u_box.pack_start(avatar, False, False, 0)
+        u_box.pack_start(u_labels, True, True, 0)
+        self.user_btn = Gtk.Button()
+        self.user_btn.set_relief(Gtk.ReliefStyle.NONE)
+        self.user_btn.set_can_focus(False)
+        add_class(self.user_btn, "fm-start-user")
+        self.user_btn.add(u_box)
+        self.user_btn.set_tooltip_text("Open VaverUI Preferences")
+        self.user_btn.connect("clicked", lambda _b: self._open_prefs())
+        footer.pack_start(self.user_btn, False, False, 0)
+        footer.pack_start(Gtk.Box(), True, True, 0)
+        self.power_btn = make_button("power", 15, ("fm-start-power",), self._open_power,
+                                     "Power menu", label="Power")
+        self.power_btn.set_valign(Gtk.Align.CENTER)
+        footer.pack_end(self.power_btn, False, False, 0)
+        self.outer.pack_start(footer, False, False, 0)
+
+    def _make_tile(self, entry):
+        btn = Gtk.Button()
+        btn.set_relief(Gtk.ReliefStyle.NONE)
+        btn.set_can_focus(False)
+        btn.set_hexpand(True)
+        add_class(btn, "fm-start-tile")
+        btn.set_tooltip_text(entry.get("comment") or entry.get("generic") or entry.get("name") or "")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=self._s(4))
+        box.set_halign(Gtk.Align.CENTER)
+        box.set_valign(Gtk.Align.CENTER)
+        ic = _app_icon_image(entry.get("icon"), self._s(34))
+        ic.set_halign(Gtk.Align.CENTER)
+        box.pack_start(ic, False, False, 0)
+        lbl = Gtk.Label(label=str(entry.get("name") or ""))
+        add_class(lbl, "fm-start-tile-name")
+        lbl.set_justify(Gtk.Justification.CENTER)
+        lbl.set_halign(Gtk.Align.CENTER)
+        lbl.set_max_width_chars(11)
+        lbl.set_line_wrap(True)
+        lbl.set_line_wrap_mode(Pango.WrapMode.WORD_CHAR)
+        lbl.set_lines(2)
+        lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        box.pack_start(lbl, False, False, 0)
+        btn.add(box)
+        btn.connect("clicked", lambda _b, e=entry: self._launch(e))
+        return btn
+
+    def _make_row(self, entry):
+        btn = Gtk.Button()
+        btn.set_relief(Gtk.ReliefStyle.NONE)
+        btn.set_can_focus(False)
+        add_class(btn, "fm-start-app")
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=self._s(10))
+        ic = _app_icon_image(entry.get("icon"), self._s(21))
+        ic.set_valign(Gtk.Align.CENTER)
+        box.pack_start(ic, False, False, 0)
+        lbl = Gtk.Label(label=str(entry.get("name") or ""))
+        add_class(lbl, "fm-start-app-name")
+        lbl.set_xalign(0.0)
+        lbl.set_hexpand(True)
+        lbl.set_ellipsize(Pango.EllipsizeMode.END)
+        box.pack_start(lbl, True, True, 0)
+        desc = str(entry.get("generic") or "").strip()
+        if desc:
+            dl = Gtk.Label(label=desc)
+            add_class(dl, "fm-start-app-gen")
+            dl.set_xalign(1.0)
+            dl.set_ellipsize(Pango.EllipsizeMode.END)
+            dl.set_max_width_chars(26)
+            dl.set_halign(Gtk.Align.END)
+            box.pack_end(dl, False, False, 0)
+        btn.add(box)
+        btn.connect("clicked", lambda _b, e=entry: self._launch(e))
+        return btn
+
+    # ---------------------------------------------------------------- data
+    def refresh(self):
+        entries = appmenu.list_desktop_entries()
+        self._entries = entries
+        cfg = self.app.cfg if isinstance(self.app.cfg, dict) else {}
+        specs = cfg.get("app_menu_pinned")
+        if not isinstance(specs, list):
+            specs = appmenu.DEFAULT_PINNED
+        self._pinned = appmenu.resolve_pinned(entries, specs, limit=self.PIN_LIMIT)
+        clear_container(self.pinned_grid)
+        for idx, entry in enumerate(self._pinned):
+            self.pinned_grid.attach(self._make_tile(entry),
+                                    idx % self.COLUMNS, idx // self.COLUMNS, 1, 1)
+        self.pinned_grid.show_all()
+        self.pinned_hint.set_text(f"{len(self._pinned)} shortcuts")
+        self.count_lbl.set_text(f"{len(entries)} apps")
+        self._rows = {}
+        self._apply_filter(self.entry.get_text() if hasattr(self, "entry") else "")
+
+    def _apply_filter(self, query):
+        self._query = str(query or "")
+        text = self._query.strip()
+        if text:
+            self._visible = appmenu.search_entries(self._entries, text)
+            self.all_title.set_text("RESULTS")
+            self.all_count.set_text(f"{len(self._visible)} found")
+        else:
+            self._visible = list(self._entries)
+            self.all_title.set_text("ALL APPS")
+            self.all_count.set_text(f"{len(self._visible)} apps")
+
+        for child in list(self.all_box.get_children()):
+            self.all_box.remove(child)
+        if not self._visible:
+            msg = f"No apps found for “{text}”" if text else "No applications found"
+            empty = label(msg, ("fm-start-empty",), wrap=True)
+            empty.set_justify(Gtk.Justification.CENTER)
+            self.all_box.pack_start(empty, False, False, 0)
+        else:
+            for entry in self._visible:
+                key = entry.get("id") or entry.get("file")
+                row = self._rows.get(key)
+                if row is None:
+                    row = self._make_row(entry)
+                    self._rows[key] = row
+                self.all_box.pack_start(row, False, False, 0)
+        self.all_box.show_all()
+
+        if text:
+            self.pinned_section.hide()
+            self.divider.hide()
+        else:
+            self.pinned_section.show()
+            self.divider.show()
+        self._selected = 0
+        self._navigated = False
+        self._update_selection()
+
+    def _update_selection(self):
+        for row in self._rows.values():
+            try:
+                remove_class(row, "fm-start-selected")
+            except Exception:
+                pass
+        if not self._visible:
+            return
+        self._selected = max(0, min(self._selected, len(self._visible) - 1))
+        show_selection = self._navigated or bool(self._query.strip())
+        if not show_selection:
+            return
+        entry = self._visible[self._selected]
+        row = self._rows.get(entry.get("id") or entry.get("file"))
+        if row is not None:
+            add_class(row, "fm-start-selected")
+            GLib.idle_add(self._scroll_to_row, row)
+
+    def _scroll_to_row(self, row):
+        if self._closed:
+            return False
+        try:
+            if not row.get_visible():
+                return False
+            ok, _x, y = row.translate_coordinates(self.content, 0, 0)
+            if not ok:
+                return False
+            adj = self.sw.get_vadjustment()
+            if adj is None:
+                return False
+            alloc = row.get_allocation()
+            top = float(y)
+            bottom = top + float(alloc.height)
+            cur = float(adj.get_value())
+            page = float(adj.get_page_size())
+            margin = float(self._s(8))
+            if top < cur + margin:
+                adj.set_value(max(adj.get_lower(), top - margin))
+            elif bottom > cur + page - margin:
+                hi = max(adj.get_lower(), adj.get_upper() - page)
+                adj.set_value(min(hi, bottom - page + margin))
+        except Exception:
+            pass
+        return False
+
+    # ------------------------------------------------------------- handlers
+    def _grab_entry(self):
+        if not self._closed:
+            try:
+                self.entry.grab_focus()
+                self.present()
+            except Exception:
+                pass
+        return False
+
+    def _sync_clear_icon(self):
+        has_text = bool(self.entry.get_text())
+        try:
+            self.entry.set_icon_from_icon_name(
+                Gtk.EntryIconPosition.SECONDARY,
+                self._clear_icon if has_text else None,
+            )
+        except Exception:
+            pass
+        try:
+            self._search_hint.set_visible(not has_text)
+        except Exception:
+            pass
+
+    def _on_icon_press(self, _entry, pos, _event):
+        if pos == Gtk.EntryIconPosition.SECONDARY:
+            self.entry.set_text("")
+            try:
+                self.entry.grab_focus()
+            except Exception:
+                pass
+
+    def _on_search_changed(self, entry):
+        if not self._closed:
+            self._sync_clear_icon()
+            self._apply_filter(entry.get_text())
+
+    def _on_activate(self, _entry):
+        self._launch_selected()
+
+    def _on_entry_key(self, _widget, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.close()
+            return True
+        if event.keyval in (Gdk.KEY_Down, Gdk.KEY_KP_Down):
+            self._move_selection(1)
+            return True
+        if event.keyval in (Gdk.KEY_Up, Gdk.KEY_KP_Up):
+            self._move_selection(-1)
+            return True
+        if event.keyval in (Gdk.KEY_Page_Down, Gdk.KEY_Page_Up):
+            try:
+                adj = self.sw.get_vadjustment()
+                if adj is not None:
+                    step = self._s(220)
+                    delta = step if event.keyval == Gdk.KEY_Page_Down else -step
+                    adj.set_value(adj.get_value() + delta)
+            except Exception:
+                pass
+            return True
+        return False
+
+    def _move_selection(self, delta):
+        if not self._visible:
+            return
+        if not (self._navigated or bool(self._query.strip())):
+            self._navigated = True
+            self._selected = 0 if delta > 0 else len(self._visible) - 1
+        else:
+            self._selected = (self._selected + delta) % len(self._visible)
+        self._update_selection()
+
+    def _launch_selected(self):
+        if not self._visible:
+            return
+        idx = max(0, min(self._selected, len(self._visible) - 1))
+        self._launch(self._visible[idx])
+
+    def _launch(self, entry):
+        if self._launching or self._closed:
+            return
+        self._launching = True
+        name = str(entry.get("name") or "app")
+        self.close()
+        ok = False
+        try:
+            ok = appmenu.launch_desktop_entry(entry)
+        except Exception:
+            ok = False
+        if not ok:
+            try:
+                self.app.show_toast(f"Could not launch {name}")
+            except Exception:
+                pass
+
+    def _open_prefs(self):
+        self.close()
+        try:
+            self.app.open_preferences()
+        except Exception:
+            pass
+
+    def _open_power(self):
+        try:
+            self.app.open_panel("power")
+        except Exception:
+            pass
+
+
 PANEL_CLASSES = {
+    "apps": StartMenuPanel,
     "hub": HubPanel,
     "volume": VolumePanel,
     "brightness": BrightnessPanel,

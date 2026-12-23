@@ -18,9 +18,15 @@ Repo lama `forest-mint-hyprland` / EnKIUI tidak diubah; VaverUI adalah repositor
 - **Bar di bawah (default)** — paper bar/dock horizontal ala *bookmark*: tombol *show desktop*,
   workspace 1–6, pengalih jendela aktif, label tulisan tangan `VAVERUI • ANIME PAPER`,
   tanggal & jam ringkas, lalu klaster kontrol (AI mic, volume, Wi-Fi, Bluetooth, baterai,
-  tema/preferensi, control hub, power, app drawer). Posisi bar bisa diganti
+  tema/preferensi, control hub, power, Start menu). Posisi bar bisa diganti
   **Bottom dock / Left edge / Right edge** dari *Preferences → Bar position* tanpa restart.
   Semua widget HUD otomatis naik di atas dock, dan popover muncul tepat di atas bar.
+- **Start menu ala Windows** — tombol aplikasi di ujung kanan dock (atau `SUPER + R`,
+  `SUPER + ALT + Space`, `vaverui launcher`) membuka menu kertas dengan kotak pencarian
+  langsung, grid tile *pinned* 6 kolom, daftar semua aplikasi dari `.desktop` XDG, serta
+  footer profil/preferensi dan tombol power. Ingin tetap memakai wofi/fuzzel? Setel
+  `VAVERUI_LAUNCHER="wofi --show drun"`. Detail di
+  [docs/screenshots/start-menu.jpg](docs/screenshots/start-menu.jpg).
 - **Tema `anime-paper`** — palet kertas krem `#fbf5e9`, tinta `#2a2320`, aksen vermilion
   `#c94f4f`, sekunder sakura `#e58f9c`; ditambah 4 tema lain + `auto`:
   `sakura-letter`, `matcha-sketch`, `midnight-manga`, `blueprint-sky`, `auto`.
@@ -58,9 +64,12 @@ Repo lama `forest-mint-hyprland` / EnKIUI tidak diubah; VaverUI adalah repositor
   to-do, now playing MEDIA/MPRIS, lirik sinkron, focus timer, notifikasi, agenda (ICS),
   meter sistem, catatan cepat, kontribusi GitHub, RSS, kotak AI, dan Mochi.
 - **Paper bar/dock** (`vaverui-rail`) di bawah / kiri / kanan: workspace 1–6, pengalih
-  jendela, tanggal-jam, kontrol cepat, app drawer.
-- **Popover kertas** (`vaverui-panel`): control hub, perekam layar, volume, kecerahan, Wi-Fi,
-  power, tema, widget, Docker, Smart Home, Mochi, AI chat, input.
+  jendela, tanggal-jam, kontrol cepat, Start menu ala Windows.
+- **Start menu** (`vaverui panel apps` / `vaverui launcher`): pencarian live (nama, generik,
+  komentar, keyword, fuzzy), 12 tile pinned dari `app_menu_pinned`, daftar alfabetis semua
+  aplikasi XDG, footer Preferences + Power, navigasi `↑`/`↓`/`Enter`/`Esc`.
+- **Popover kertas** (`vaverui-panel`): Start menu, control hub, perekam layar, volume,
+  kecerahan, Wi-Fi, power, tema, widget, Docker, Smart Home, Mochi, AI chat, input.
 - **Preferences 4 tab** (`vaverui-prefs`): General, Widgets, Moss, AI & Integrations —
   termasuk pemilih **Bar position**, label bar, opasitas kertas, tema, dan skala.
 - **Asisten AI** (FreeLLM/OpenAI-compatible endpoint) + perintah suara opsional.
@@ -148,7 +157,8 @@ diputar 90°.
 vaverui --daemon                     # jalankan HUD + bar
 vaverui status                       # status JSON daemon
 vaverui toggle-ai | toggle-focus | toggle-widgets | toggle-moss | toggle-rail
-vaverui panel hub|recorder|volume|brightness|wifi|power|theme|widgets|docker|smarthome|moss|ai
+vaverui panel apps|hub|recorder|volume|brightness|wifi|power|theme|widgets|docker|smarthome|moss|ai
+vaverui launcher                     # Start menu ala Windows (sama dengan: vaverui panel apps)
 vaverui prefs                        # jendela Preferences
 vaverui panel theme                  # pemilih tema (anime-paper, sakura-letter, ...)
 vaverui wallpaper [path]             # pasang wallpaper (default anime-paper) via awww/swww
@@ -161,8 +171,10 @@ vaverui stop                         # hentikan daemon
 vaverui --list-commands              # daftar lengkap perintah IPC/CLI
 ```
 
-Contoh pintasan Hyprland yang dipasang fragmen: `SUPER + ALT + A` (AI), `F` (focus),
-`H` (widget), `R` (control hub), `P` (preferensi), `M` (pet Mochi), `comma` (volume).
+Contoh pintasan Hyprland yang dipasang fragmen: `SUPER + ALT + Space` (Start menu /
+`vaverui launcher`), `A` (AI), `F` (focus), `H` (widget), `R` (control hub), `P` (preferensi),
+`M` (pet Mochi), `comma` (volume). Di konfigurasi live ini, `SUPER + R` juga diarahkan ke
+`vaverui launcher`.
 
 ## Konfigurasi utama
 
@@ -173,6 +185,7 @@ Contoh pintasan Hyprland yang dipasang fragmen: `SUPER + ALT + A` (AI), `F` (foc
 | `theme` | `anime-paper` | `anime-paper`, `sakura-letter`, `matcha-sketch`, `midnight-manga`, `blueprint-sky`, `auto` |
 | `rail_position` | `bottom` | `bottom` (dock) · `left` · `right` |
 | `rail_label` | `VAVERUI • ANIME PAPER` | label tulisan tangan pada bar |
+| `app_menu_pinned` | 12 app (Firefox, Chrome, kitty, Files, ...) | daftar desktop ID/nama untuk tile pinned Start menu; sisanya mengisi otomatis |
 | `surface_opacity` | `0.8` | opasitas kartu kertas HUD |
 | `city` | `Pune` | kota cuaca Open-Meteo |
 | `github_username` | `nopvi` | widget kontribusi GitHub |
@@ -224,7 +237,7 @@ bin/                wrapper: vaverui, vaverui-prefs, vaverui-data, vaverui-moss
 hypr/               fragmen Hyprland vaverui.lua + skrip build hyprbars
 data/               agenda.ics, todos.json, notes.json, memory.json contoh
 docs/               situs pameran statis + screenshot
-tests/              test suite unittest (37 tes)
+tests/              test suite unittest (47 tes)
 tools/              build_wallpaper.py (regenerasi wallpaper/overlay/stiker)
 install.sh          installer idempoten
 uninstall.sh        uninstaller

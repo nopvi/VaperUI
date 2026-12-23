@@ -1942,8 +1942,13 @@ class ForestMintApp:
         return True
 
     def launch_launcher(self):
-        self.close_panel()
-        hyprland.launch_launcher()
+        # Built-in Windows-style Start menu (search + pinned grid + all apps).
+        # Set VAVERUI_LAUNCHER to use an external launcher such as wofi/fuzzel.
+        if os.environ.get("VAVERUI_LAUNCHER", "").strip():
+            self.close_panel()
+            hyprland.launch_launcher()
+            return
+        self.open_panel("apps")
 
     def toggle_show_desktop(self):
         self.close_panel()
@@ -2505,6 +2510,9 @@ COMMAND_ALIASES = {
     "open-prefs": "open-prefs",
     "close-panel": "close-panel",
     "record-panel": "record:panel",
+    "launcher": "open-panel:apps",
+    "start-menu": "open-panel:apps",
+    "apps": "open-panel:apps",
     "record-stop": "record:stop",
     "record-pause": "record:pause",
     "record-status": "record:status",
@@ -2539,7 +2547,7 @@ def _resolve_cli_command(args):
         return COMMAND_ALIASES[low]
     if low in ("panel", "open-panel"):
         if not args.rest:
-            raise SystemExit("usage: vaverui panel <hub|recorder|volume|brightness|wifi|power|theme|widgets|docker|smarthome|moss|ai>")
+            raise SystemExit("usage: vaverui panel <apps|hub|recorder|volume|brightness|wifi|power|theme|widgets|docker|smarthome|moss|ai>")
         return f"open-panel:{args.rest[0]}"
     if low in ("record", "rec", "screen-record"):
         parts = list(args.rest)
@@ -2588,8 +2596,10 @@ def _print_commands():
         "  vaverui toggle-widgets     hide/show the desktop HUD widgets\n"
         "  vaverui toggle-moss        hide/show the Moss companion\n"
         "  vaverui toggle-rail        hide/show the paper bar (rail)\n"
-        "  vaverui panel <name>       open a panel: hub, recorder, volume, brightness, wifi,\n"
-        "                                 power, theme, widgets, docker, smarthome, moss, ai\n"
+        "  vaverui panel <name>       open a panel: apps (Start menu), hub, recorder, volume,\n"
+        "                                 brightness, wifi, power, theme, widgets, docker,\n"
+        "                                 smarthome, moss, ai\n"
+        "  vaverui launcher           open the Windows-style Start menu (alias: panel apps)\n"
         "  vaverui record [audio]     screen record with audio: mute | system | both, or\n"
         "                                 stop | pause | resume | status | toggle | panel\n"
         "  vaverui input <kind>       open the add-item input: todo, note, agenda\n"
