@@ -10,6 +10,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 from . import __version__
@@ -431,21 +432,69 @@ def default_wallpaper_path():
     return str(path) if path.is_file() else ""
 
 
+def _wallpaper_cli():
+    """Return (cli_path, daemon_path) for awww/swww, or (None, None)."""
+    for cli, daemon in (("awww", "awww-daemon"), ("swww", "swww-daemon")):
+        exe = shutil.which(cli)
+        if exe:
+            return exe, shutil.which(daemon) or daemon
+    return None, None
+
+
+def wallpaper_daemon_running(exe=None):
+    """True when the awww/swww daemon answers a query."""
+    exe = exe or _wallpaper_cli()[0]
+    if not exe:
+        return False
+    try:
+        res = subprocess.run([exe, "query"], capture_output=True, text=True, timeout=1.5)
+    except Exception:
+        return False
+    return res.returncode == 0
+
+
+def ensure_wallpaper_daemon(timeout=2.5):
+    """Start awww-daemon / swww-daemon detached when none is running."""
+    exe, daemon = _wallpaper_cli()
+    if not exe:
+        return False
+    if wallpaper_daemon_running(exe):
+        return True
+    try:
+        subprocess.Popen(
+            [daemon],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except Exception:
+        return False
+    deadline = time.monotonic() + max(0.2, float(timeout))
+    while time.monotonic() < deadline:
+        time.sleep(0.1)
+        if wallpaper_daemon_running(exe):
+            return True
+    return False
+
+
 def apply_wallpaper(path=None, transition=True):
-    """Set the wallpaper through awww/swww.
+    """Set the wallpaper through awww/swww, starting its daemon if needed.
 
     ``path`` may be a file path, or None / "" / "default" for the bundled
-    VaverUI wallpaper.  Returns the applied path, or None on failure.
+    VaverUI wallpaper.  Returns the absolute applied path, or None on failure.
     """
     raw = str(path or "").strip()
     if raw in ("", "default", "--default"):
         target = default_wallpaper_path()
     else:
-        target = os.path.expanduser(raw)
+        target = os.path.abspath(os.path.expanduser(raw))
     if not target or not os.path.isfile(target):
         return None
-    exe = shutil.which("awww") or shutil.which("swww")
+    exe, _daemon = _wallpaper_cli()
     if not exe:
+        return None
+    if not ensure_wallpaper_daemon():
         return None
     cmd = [exe, "img", target, "--resize", "crop", "--crop-gravity", "center"]
     if transition:

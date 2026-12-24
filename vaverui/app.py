@@ -532,10 +532,25 @@ class ForestMintApp:
             self.refresh_widget("rss")
         if not changed or changed & {"theme", "moss"} or cfg.get("theme") == "auto":
             self._refresh_auto_colors_if_needed()
+        if changed & {"wallpaper_path"}:
+            raw = str(cfg.get("wallpaper_path") or "").strip()
+            if raw:
+                target = os.path.abspath(os.path.expanduser(raw))
+                if os.path.isfile(target):
+                    active = hyprland.detect_wallpaper_path() or ""
+                    if not active or os.path.abspath(os.path.expanduser(active)) != target:
+                        self._async(
+                            lambda t=target: hyprland.apply_wallpaper(t),
+                            self._on_wallpaper_applied,
+                        )
         if changed & {"moss"} or changed & {"moss_enabled"}:
             self._moss_last_save = time.monotonic()
         if changed & {"recorder_audio", "record_dir", "record_fps", "record_quality"}:
             self._configure_recorder()
+
+    def _on_wallpaper_applied(self, applied):
+        if not self._quitting and applied and self.cfg.get("theme") == "auto":
+            self._refresh_auto_colors_if_needed()
 
     def _refresh_auto_colors_if_needed(self):
         if self.cfg.get("theme") != "auto":
@@ -2112,23 +2127,33 @@ class ForestMintApp:
         self._timers.append(sid)
         return sid
 
-    def _ensure_default_wallpaper(self):
-        """Apply the bundled wallpaper only when none is active/configured."""
+    def _ensure_startup_wallpaper(self):
+        """Start awww/swww and apply the saved wallpaper (or bundled default)."""
         if self._quitting:
             return False
         try:
-            if not hyprland.detect_wallpaper_path(self.cfg):
-                target = hyprland.default_wallpaper_path()
-                if target:
-                    hyprland.apply_wallpaper(target)
+            explicit = str(self.cfg.get("wallpaper_path") or "").strip()
+            explicit = os.path.abspath(os.path.expanduser(explicit)) if explicit else ""
+            applied = ""
+            if explicit and os.path.isfile(explicit):
+                if hyprland.ensure_wallpaper_daemon():
+                    active = hyprland.detect_wallpaper_path() or ""
+                    if active and os.path.abspath(os.path.expanduser(active)) == explicit:
+                        applied = explicit
+                    else:
+                        applied = hyprland.apply_wallpaper(explicit) or ""
+            elif not hyprland.detect_wallpaper_path(self.cfg):
+                applied = hyprland.apply_wallpaper(None) or ""
+            if applied and self.cfg.get("theme") == "auto":
+                self._refresh_auto_colors_if_needed()
         except Exception:
             pass
         return False
 
     def _start_services(self):
-        # One-shot: give awww/swww a moment to come up, then fall back to the
-        # bundled VaverUI wallpaper if the session has no wallpaper yet.
-        GLib.timeout_add(1500, self._ensure_default_wallpaper)
+        # One-shot: start the wallpaper daemon and restore the saved wallpaper
+        # (or the bundled VaverUI wallpaper when no wallpaper is active yet).
+        GLib.timeout_add(1500, self._ensure_startup_wallpaper)
         ri = self.cfg.get("refresh_intervals") if isinstance(self.cfg.get("refresh_intervals"), dict) else {}
         clock_sec = max(1, _to_int(ri.get("clock_sec"), 1))
         live_sec = max(1, _to_int(ri.get("system_sec") or ri.get("mpris_sec") or 2, 2))
@@ -2608,7 +2633,7 @@ def _print_commands():
         "  vaverui focus <toggle|reset|mode>\n"
         "  vaverui reload             reload config.json + theme\n"
         "  vaverui prefs              open the preferences window\n"
-        "  vaverui wallpaper [path]   set wallpaper (default: bundled VaverUI wallpaper)\n"
+        "  vaverui wallpaper [path]   set + save wallpaper (restored at login)\n"
         "  vaverui toast <text>       show a HUD toast\n"
         "  vaverui stop               stop the running daemon\n"
         "  vaverui --ipc <command>    send any raw IPC command\n"
@@ -2636,6 +2661,11 @@ def main(argv=None):
             print("vaverui: could not set wallpaper (check path and that awww/swww is running)",
                   file=sys.stderr)
             return 1
+        # Remember the choice so the daemon restores it on every login/reboot.
+        try:
+            save_config({"wallpaper_path": applied})
+        except Exception:
+            pass
         print(applied)
         return 0
 

@@ -163,7 +163,7 @@ vaverui panel apps|hub|recorder|volume|brightness|wifi|power|theme|widgets|docke
 vaverui launcher                     # Start menu ala Windows (sama dengan: vaverui panel apps)
 vaverui prefs                        # jendela Preferences
 vaverui panel theme                  # pemilih tema (anime-paper, sakura-letter, ...)
-vaverui wallpaper [path]             # pasang wallpaper (default anime-paper) via awww/swww
+vaverui wallpaper [path]             # pasang + simpan wallpaper (dipakai ulang saat login; default anime-paper)
 vaverui record [stop|pause|resume|status|mute|system|both]
 vaverui moss pet|dance|walk|status
 vaverui input <todo|note|agenda>     # tambah item lewat input popover
@@ -177,6 +177,13 @@ Tap tombol `Super` (Windows key) membuka/menutup Start menu. Contoh pintasan Hyp
 dipasang fragmen: `SUPER + ALT + Space` (Start menu / `vaverui launcher`), `A` (AI),
 `F` (focus), `H` (widget), `R` (control hub), `P` (preferensi), `M` (pet Mochi), `comma`
 (volume). Di konfigurasi live ini, `SUPER + R` juga diarahkan ke `vaverui launcher`.
+
+Pilihan `vaverui wallpaper [path]` disimpan ke `wallpaper_path` di
+`~/.config/vaverui/config.json`; daemon VaverUI menyalakan `awww-daemon`/`swww-daemon`
+sendiri dan menerapkan ulang wallpaper itu setiap login, jadi tidak kembali ke wallpaper
+lama setelah reboot. Jika bermigrasi dari Noctalia/MYWIFEUI, pastikan skrip lama
+`~/.config/hypr/scripts/autostart.sh` dan `reload-theme.sh` tidak lagi memanggil `awww img`
+dengan state lama `~/.local/state/mywife-theme/wallpaper`.
 
 ## Konfigurasi utama
 

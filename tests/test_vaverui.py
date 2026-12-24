@@ -934,6 +934,60 @@ class InstallerTests(unittest.TestCase):
         res_bad = subprocess.run([str(ROOT / "bin" / "vaverui"), "wallpaper", "/nope/missing.png"],
                                  env=env, capture_output=True, text=True, timeout=30)
         self.assertNotEqual(res_bad.returncode, 0)
+        saved = json.loads((self.cfg_dir / "config.json").read_text(encoding="utf-8"))
+        self.assertTrue(saved["wallpaper_path"].endswith("wallpaper-anime-paper.png"))
+        # Explicit choice is persisted as an absolute path for login restore.
+        custom = self.fake_home / "Pictures" / "custom.png"
+        custom.parent.mkdir(parents=True)
+        custom.write_bytes(b"png")
+        res_custom = subprocess.run([str(ROOT / "bin" / "vaverui"), "wallpaper", str(custom)],
+                                    env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(res_custom.returncode, 0, res_custom.stderr)
+        saved = json.loads((self.cfg_dir / "config.json").read_text(encoding="utf-8"))
+        self.assertEqual(saved["wallpaper_path"], str(custom))
+        self.assertIn(str(custom), (self.fake_home / "awww.log").read_text(encoding="utf-8"))
+
+    def test_apply_wallpaper_starts_daemon_when_down(self):
+        fake_bin = self.fake_home / "fakebin"
+        fake_bin.mkdir(exist_ok=True)
+        log = self.fake_home / "awww-daemon.log"
+        up = self.fake_home / "daemon-up"
+        awww = fake_bin / "awww"
+        awww.write_text(
+            "#!/bin/sh\n"
+            "printf '%s\\n' \"$*\" >> \"" + str(self.fake_home / "awww2.log") + "\"\n"
+            "if [ \"$1\" = query ]; then\n"
+            "  [ -f \"" + str(up) + "\" ] && exit 0\n"
+            "  exit 1\n"
+            "fi\n"
+            "exit 0\n",
+            encoding="utf-8",
+        )
+        awww.chmod(0o755)
+        daemon = fake_bin / "awww-daemon"
+        daemon.write_text(
+            "#!/bin/sh\n"
+            "printf 'started\\n' >> \"" + str(log) + "\"\n"
+            "touch \"" + str(up) + "\"\n",
+            encoding="utf-8",
+        )
+        daemon.chmod(0o755)
+        img = self.fake_home / "wall.png"
+        img.write_bytes(b"png")
+        env = dict(self.env)
+        env["PATH"] = str(fake_bin) + os.pathsep + env.get("PATH", "")
+        code = (
+            "import os, sys; sys.path.insert(0, sys.argv[1]); "
+            "from vaverui import hyprland; "
+            "p = hyprland.apply_wallpaper(sys.argv[2], transition=False); "
+            "assert p == sys.argv[2], p"
+        )
+        with mock.patch.dict(os.environ, {"PATH": env["PATH"]}, clear=False):
+            res = subprocess.run([sys.executable, "-c", code, str(ROOT), str(img)],
+                                 env=env, capture_output=True, text=True, timeout=30)
+        self.assertEqual(res.returncode, 0, res.stderr)
+        self.assertIn("started", log.read_text(encoding="utf-8"))
+        self.assertIn("img", (self.fake_home / "awww2.log").read_text(encoding="utf-8"))
 
     def test_install_idempotent_and_uninstall(self):
         res = subprocess.run([str(ROOT / "install.sh"), "--skip-checks"], env=self.env,

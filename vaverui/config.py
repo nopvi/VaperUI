@@ -43,7 +43,7 @@ CONFIG_DOCS = {
     "todos_file": ("Path to the to-do list file", "JSON"),
     "notes_file": ("Path to the quick-notes file (Moss 'remember this' notes)", "JSON"),
     "memory_file": ("Path to the assistant's long-term memory file", "JSON"),
-    "wallpaper_path": ("Optional explicit wallpaper image for the 'auto' theme", "default: detected from awww/swww/hyprpaper"),
+    "wallpaper_path": ("Saved wallpaper (re-applied at login; also used for the 'auto' theme)", 'set with: vaverui wallpaper <path> — empty = auto-detect from awww/swww'),
     "github_username": ("GitHub user for the contributions widget", "your GitHub username, e.g. nopvi"),
     "freellm_url": ("FreeLLM AI API base URL", "default http://127.0.0.1:3001"),
     "freellm_api_key": ("FreeLLM API key", "stored in plaintext, keep screenshots clean"),

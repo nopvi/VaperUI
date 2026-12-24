@@ -523,8 +523,8 @@ class PrefsWindow(Gtk.Window):
         browse = Gtk.Button(label="Browse…")
         browse.connect("clicked", self._on_browse_wallpaper)
         wp_row.pack_start(browse, False, False, 0)
-        box.pack_start(_row("Wallpaper for auto theme", wp_row,
-                            "Leave empty to read the active awww/swww wallpaper automatically."), False, False, 0)
+        box.pack_start(_row("Wallpaper (applied at login)", wp_row,
+                            "Also used for theme 'auto'. Set with vaverui wallpaper <path>; empty = auto-detect."), False, False, 0)
 
         box.pack_start(_section("Refresh intervals (seconds)"), False, False, 0)
         ri = cfg.get("refresh_intervals") if isinstance(cfg.get("refresh_intervals"), dict) else {}
