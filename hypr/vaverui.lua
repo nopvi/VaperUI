@@ -100,6 +100,11 @@ hl.layer_rule({
     no_anim = true,
 })
 
+-- Tap Super (the Windows key) to toggle the Start menu, like the Windows
+-- Start button.  release-only means Super combos (Super + R, Super + drag,
+-- etc.) do not fire it accidentally.
+hl.bind("Super_L", hl.dsp.exec_cmd(bin .. " launcher"), { release = true })
+
 -- Optional keybinds (SUPER + ALT + ...).  Delete this block if you prefer to
 -- bind the commands yourself; every action is also available via IPC:
 --   vaverui panel <apps|hub|volume|brightness|wifi|power|theme|widgets|docker|smarthome|moss|ai>

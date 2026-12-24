@@ -1209,6 +1209,10 @@ class AppMenuTests(unittest.TestCase):
         lua = (ROOT / "hypr" / "vaverui.lua").read_text(encoding="utf-8")
         self.assertIn("panel apps", lua)
         self.assertIn("SUPER + ALT + Space", lua)
+        # Tapping Super alone opens the Start menu on key release.
+        self.assertIn('hl.bind("Super_L", hl.dsp.exec_cmd(bin .. " launcher"), { release = true })', lua)
+        install_src = (ROOT / "install.sh").read_text(encoding="utf-8")
+        self.assertIn("bindr = SUPER, Super_L, exec, $HOME/.local/bin/vaverui launcher", install_src)
 
     @unittest.skipUnless(HAVE_GTK, "GTK 3 typelibs not available")
     def test_start_menu_panel_class_registered(self):

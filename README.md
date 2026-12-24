@@ -21,11 +21,12 @@ Repo lama `forest-mint-hyprland` / EnKIUI tidak diubah; VaverUI adalah repositor
   tema/preferensi, control hub, power, Start menu). Posisi bar bisa diganti
   **Bottom dock / Left edge / Right edge** dari *Preferences → Bar position* tanpa restart.
   Semua widget HUD otomatis naik di atas dock, dan popover muncul tepat di atas bar.
-- **Start menu ala Windows** — tombol aplikasi di ujung kanan dock (atau `SUPER + R`,
-  `SUPER + ALT + Space`, `vaverui launcher`) membuka menu kertas dengan kotak pencarian
-  langsung, grid tile *pinned* 6 kolom, daftar semua aplikasi dari `.desktop` XDG, serta
-  footer profil/preferensi dan tombol power. Ingin tetap memakai wofi/fuzzel? Setel
-  `VAVERUI_LAUNCHER="wofi --show drun"`. Detail di
+- **Start menu ala Windows** — tombol aplikasi di ujung kanan dock **atau tap tombol
+  `Super` (Windows key)** membuka/menutup menu kertas dengan kotak pencarian langsung, grid
+  tile *pinned* 6 kolom, daftar semua aplikasi dari `.desktop` XDG, serta footer
+  profil/preferensi dan tombol power. Tap `Super` memakai bind rilis sehingga kombinasi
+  `SUPER + R`, `SUPER + ALT + Space`, `SUPER + drag`, dll. tetap berjalan normal. Ingin
+  tetap memakai wofi/fuzzel? Setel `VAVERUI_LAUNCHER="wofi --show drun"`. Detail di
   [docs/screenshots/start-menu.jpg](docs/screenshots/start-menu.jpg).
 - **Tema `anime-paper`** — palet kertas krem `#fbf5e9`, tinta `#2a2320`, aksen vermilion
   `#c94f4f`, sekunder sakura `#e58f9c`; ditambah 4 tema lain + `auto`:
@@ -65,9 +66,10 @@ Repo lama `forest-mint-hyprland` / EnKIUI tidak diubah; VaverUI adalah repositor
   meter sistem, catatan cepat, kontribusi GitHub, RSS, kotak AI, dan Mochi.
 - **Paper bar/dock** (`vaverui-rail`) di bawah / kiri / kanan: workspace 1–6, pengalih
   jendela, tanggal-jam, kontrol cepat, Start menu ala Windows.
-- **Start menu** (`vaverui panel apps` / `vaverui launcher`): pencarian live (nama, generik,
-  komentar, keyword, fuzzy), 12 tile pinned dari `app_menu_pinned`, daftar alfabetis semua
-  aplikasi XDG, footer Preferences + Power, navigasi `↑`/`↓`/`Enter`/`Esc`.
+- **Start menu** (`vaverui panel apps` / `vaverui launcher`, atau tap `Super`): pencarian
+  live (nama, generik, komentar, keyword, fuzzy), 12 tile pinned dari `app_menu_pinned`,
+  daftar alfabetis semua aplikasi XDG, footer Preferences + Power, navigasi
+  `↑`/`↓`/`Enter`/`Esc`.
 - **Popover kertas** (`vaverui-panel`): Start menu, control hub, perekam layar, volume,
   kecerahan, Wi-Fi, power, tema, widget, Docker, Smart Home, Mochi, AI chat, input.
 - **Preferences 4 tab** (`vaverui-prefs`): General, Widgets, Moss, AI & Integrations —
@@ -171,10 +173,10 @@ vaverui stop                         # hentikan daemon
 vaverui --list-commands              # daftar lengkap perintah IPC/CLI
 ```
 
-Contoh pintasan Hyprland yang dipasang fragmen: `SUPER + ALT + Space` (Start menu /
-`vaverui launcher`), `A` (AI), `F` (focus), `H` (widget), `R` (control hub), `P` (preferensi),
-`M` (pet Mochi), `comma` (volume). Di konfigurasi live ini, `SUPER + R` juga diarahkan ke
-`vaverui launcher`.
+Tap tombol `Super` (Windows key) membuka/menutup Start menu. Contoh pintasan Hyprland yang
+dipasang fragmen: `SUPER + ALT + Space` (Start menu / `vaverui launcher`), `A` (AI),
+`F` (focus), `H` (widget), `R` (control hub), `P` (preferensi), `M` (pet Mochi), `comma`
+(volume). Di konfigurasi live ini, `SUPER + R` juga diarahkan ke `vaverui launcher`.
 
 ## Konfigurasi utama
 
