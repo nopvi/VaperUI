@@ -1,266 +1,270 @@
-# VaverUI — Anime Paper untuk Arch Linux + Hyprland
+# VaverUI — Anime Paper for Arch Linux + Hyprland
 
-**Situs pameran:** [docs/index.html](docs/index.html) (siap dipublikasikan lewat GitHub Pages)
+**Showcase site:** [docs/index.html](docs/index.html) (ready for GitHub Pages)
 
-VaverUI adalah **rombak UI total (full UI overhaul)** dari EnKIUI / Forest Mint menjadi
-desktop bertema **anime-paper**: kertas krem hangat, tinta sumi, aksen merah vermilion
-(*hanko*), pita washi, kartu bergaya potongan kertas dengan bayangan offset, dan tulisan
-tangan Kalam. Semua permukaan adalah layer-shell Wayland asli untuk **Hyprland 0.57+ (config
-Lua)** — tanpa GNOME Shell, tanpa panel eksternal.
+VaverUI is a **full UI overhaul** of EnKIUI / Forest Mint into an **anime-paper**
+desktop: warm cream paper, sumi ink, vermilion accents (*hanko*), washi tape, paper-cut
+cards with offset shadows, and handwritten Kalam lettering. Every surface is a native
+Wayland layer-shell surface for **Hyprland 0.57+ (Lua config)** — no GNOME Shell, no
+external panels.
 
-Repo lama `forest-mint-hyprland` / EnKIUI tidak diubah; VaverUI adalah repositori baru
-(fork MIT) dengan paket, perintah, path, dan aset yang di-rebrand penuh.
+The old `forest-mint-hyprland` / EnKIUI repo is left untouched; VaverUI is a new repo
+(MIT fork) with fully rebranded package, commands, paths, and assets.
 
-![Desktop VaverUI Anime Paper dengan bar bawah](docs/screenshots/desktop-hud.png)
+![VaverUI Anime Paper desktop with bottom bar](docs/screenshots/desktop-hud.png)
 
-## Yang baru di VaverUI
+## What's new in VaverUI
 
-- **Bar di bawah (default)** — paper bar/dock horizontal ala *bookmark*: tombol *show desktop*,
-  workspace 1–6, pengalih jendela aktif, label tulisan tangan `VAVERUI • ANIME PAPER`,
-  tanggal & jam ringkas, lalu klaster kontrol (AI mic, volume, Wi-Fi, Bluetooth, baterai,
-  tema/preferensi, control hub, power, Start menu). Posisi bar bisa diganti
-  **Bottom dock / Left edge / Right edge** dari *Preferences → Bar position* tanpa restart.
-  Semua widget HUD otomatis naik di atas dock, dan popover muncul tepat di atas bar.
-- **Start menu ala Windows** — tombol aplikasi di ujung kanan dock **atau tap tombol
-  `Super` (Windows key)** membuka/menutup menu kertas dengan kotak pencarian langsung, grid
-  tile *pinned* 6 kolom, daftar semua aplikasi dari `.desktop` XDG, serta footer
-  profil/preferensi dan tombol power. Tap `Super` memakai bind rilis sehingga kombinasi
-  `SUPER + R`, `SUPER + ALT + Space`, `SUPER + drag`, dll. tetap berjalan normal. Ingin
-  tetap memakai wofi/fuzzel? Setel `VAVERUI_LAUNCHER="wofi --show drun"`. Detail di
+- **Bottom bar by default** — horizontal bookmark-style paper bar/dock: *show desktop*
+  button, workspaces 1–6, active window switcher, handwritten `VAVERUI • ANIME PAPER`
+  label, date & compact clock, and control cluster (AI mic, volume, Wi-Fi, Bluetooth,
+  battery, theme/preferences, control hub, power, Start menu). Bar position can be
+  switched between **Bottom dock / Left edge / Right edge** in *Preferences → Bar
+  position* without restarting. All HUD widgets lift above the dock automatically, and
+  popovers open right above the bar.
+- **Windows-style Start menu** — the app button at the right end of the dock **or tapping
+  `Super` (Windows key)** opens/closes the paper menu with live search, a 6-column pinned
+  tile grid, all apps from XDG `.desktop` files, plus a profile/preferences footer and
+  power button. Tap `Super` uses a release bind so combos like `SUPER + R`,
+  `SUPER + ALT + Space`, `SUPER + drag`, etc. keep working. Prefer wofi/fuzzel? Set
+  `VAVERUI_LAUNCHER="wofi --show drun"`. See
   [docs/screenshots/start-menu.jpg](docs/screenshots/start-menu.jpg).
-- **Tema `anime-paper`** — palet kertas krem `#fbf5e9`, tinta `#2a2320`, aksen vermilion
-  `#c94f4f`, sekunder sakura `#e58f9c`; ditambah 4 tema lain + `auto`:
+- **`anime-paper` theme** — warm cream paper palette `#fbf5e9`, ink `#2a2320`, vermilion
+  accent `#c94f4f`, sakura secondary `#e58f9c`; plus 4 more themes + `auto`:
   `sakura-letter`, `matcha-sketch`, `midnight-manga`, `blueprint-sky`, `auto`.
-- **Font baru** — **Zen Maru Gothic** (UI), **Kalam** (tulisan tangan), **Shippori Mincho**
-  (hanko/display), dipasang otomatis ke `~/.local/share/fonts/vaverui/` (OFL).
-- **Mochi (Paper Bunny Spirit)** — kompanion pengganti maskot lama, digambar prosedural
-  dengan Cairo; spesies `mochi`, skin `paper-cream`. Tidak ada lagi Bulbasaur/Pokémon.
-- **HUD kertas** — header bagian tulisan tangan dengan garis bawah bergelombang, kartu kertas
-  bertepi tinta, stiker selotip washi, judul jam bergaya kaligrafi, dan overlay kertas.
-- **Rebrand penuh** — paket `vaverui`; perintah `vaverui`, `vaverui-prefs`, `vaverui-data`,
-  `vaverui-moss`, `vaverui-uninstall`; path `~/.local/share/vaverui`, `~/.config/vaverui`,
-  `~/.cache/vaverui`; env `VAVERUI_*`; namespace layer `vaverui-hud`, `vaverui-rail`,
-  `vaverui-panel`; fragmen Hyprland `hypr/vaverui.lua`.
-- **Wallpaper & aset berlisensi bersih** — wallpaper anime paper 1920×1080 (kolase kertas +
-  stiker karakter CC0), tekstur kertas CC0 ambientCG, ikon Lucide (ISC), font OFL. Lihat
-  [`ASSETS.md`](ASSETS.md) untuk manifest lengkap.
-- **Terminal ikut bertema** — kitty (`vaverui-theme.conf`) dan Starship di-sinkronkan otomatis
-  ke palet tema aktif, termasuk saat tema diganti live.
+- **New fonts** — **Zen Maru Gothic** (UI), **Kalam** (handwriting), **Shippori Mincho**
+  (hanko/display), installed automatically to `~/.local/share/fonts/vaverui/` (OFL).
+- **Mochi (Paper Bunny Spirit)** — new companion replacing the old mascot, drawn
+  procedurally with Cairo; species `mochi`, skin `paper-cream`. No more Bulbasaur/Pokémon.
+- **Paper HUD** — handwritten section headers with wavy underlines, ink-edged paper cards,
+  washi tape stickers, calligraphy-style clock title, and paper overlays.
+- **Full rebrand** — package `vaverui`; commands `vaverui`, `vaverui-prefs`,
+  `vaverui-data`, `vaverui-moss`, `vaverui-uninstall`; paths `~/.local/share/vaverui`,
+  `~/.config/vaverui`, `~/.cache/vaverui`; env `VAVERUI_*`; layer namespaces
+  `vaverui-hud`, `vaverui-rail`, `vaverui-panel`; Hyprland fragment
+  `hypr/vaverui.lua`.
+- **Wallpaper & clean-licensed assets** — 1920×1080 anime paper wallpaper (paper collage +
+  CC0 character stickers), ambientCG CC0 paper textures, Lucide icons (ISC), OFL fonts.
+  See [`ASSETS.md`](ASSETS.md) for the full manifest.
+- **Matching terminal** — kitty (`vaverui-theme.conf`) and Starship are synced
+  automatically with the active theme palette, including live theme switches.
 
-## Tangkapan layar
+## Screenshots
 
 | Bottom dock + HUD | Control hub |
 | --- | --- |
-| [![Desktop Anime Paper](docs/screenshots/desktop-hud.png)](docs/screenshots/desktop-hud.png) | [![Control hub di atas bar](docs/screenshots/control-hub.png)](docs/screenshots/control-hub.png) |
+| [![Anime Paper desktop](docs/screenshots/desktop-hud.png)](docs/screenshots/desktop-hud.png) | [![Control hub above the bar](docs/screenshots/control-hub.png)](docs/screenshots/control-hub.png) |
 | **Preferences — Bar position: Bottom dock** | **Terminal sync (kitty + Starship)** |
-| [![Preferences VaverUI](docs/screenshots/preferences.png)](docs/screenshots/preferences.png) | [![kitty dan Starship paper theme](docs/screenshots/terminal-sync.png)](docs/screenshots/terminal-sync.png) |
+| [![VaverUI Preferences](docs/screenshots/preferences.png)](docs/screenshots/preferences.png) | [![kitty and Starship paper theme](docs/screenshots/terminal-sync.png)](docs/screenshots/terminal-sync.png) |
 
 | Sakura Letter | Matcha Sketch | Midnight Manga | Blueprint Sky |
 | --- | --- | --- | --- |
 | ![Sakura Letter](docs/screenshots/theme-sakura-letter.jpg) | ![Matcha Sketch](docs/screenshots/theme-matcha-sketch.jpg) | ![Midnight Manga](docs/screenshots/theme-midnight-manga.jpg) | ![Blueprint Sky](docs/screenshots/theme-blueprint-sky.jpg) |
 
-## Fitur
+## Features
 
-- **HUD penuh monitor** di layer background (`vaverui-hud`): jam besar, cuaca (Open-Meteo),
-  to-do, now playing MEDIA/MPRIS, lirik sinkron, focus timer, notifikasi, agenda (ICS),
-  meter sistem, catatan cepat, kontribusi GitHub, RSS, kotak AI, dan Mochi.
-- **Paper bar/dock** (`vaverui-rail`) di bawah / kiri / kanan: workspace 1–6, pengalih
-  jendela, tanggal-jam, kontrol cepat, Start menu ala Windows.
-- **Start menu** (`vaverui panel apps` / `vaverui launcher`, atau tap `Super`): pencarian
-  live (nama, generik, komentar, keyword, fuzzy), 12 tile pinned dari `app_menu_pinned`,
-  daftar alfabetis semua aplikasi XDG, footer Preferences + Power, navigasi
-  `↑`/`↓`/`Enter`/`Esc`.
-- **Popover kertas** (`vaverui-panel`): Start menu, control hub, perekam layar, volume,
-  kecerahan, Wi-Fi, power, tema, widget, Docker, Smart Home, Mochi, AI chat, input.
-- **Preferences 4 tab** (`vaverui-prefs`): General, Widgets, Moss, AI & Integrations —
-  termasuk pemilih **Bar position**, label bar, opasitas kertas, tema, dan skala.
-- **Asisten AI** (FreeLLM/OpenAI-compatible endpoint) + perintah suara opsional.
-- **Perekam layar** via `gpu-screen-recorder` dengan pilihan audio *Mute / System sound /
-  System + mic*, FPS, dan kualitas.
-- **Tema live**: ganti tema di Preferences atau `vaverui theme <nama>`; GTK, HUD, kitty, dan
-  Starship langsung mengikuti.
-- **Hot-reload config** dan **IPC Unix socket** (`vaverui status`, `vaverui panel ...`).
-- **100% aset berlisensi terbuka** (MIT / OFL / ISC / CC0).
+- **Full-monitor HUD** on the background layer (`vaverui-hud`): large clock, weather
+  (Open-Meteo), to-dos, now playing MEDIA/MPRIS, synced lyrics, focus timer,
+  notifications, agenda (ICS), system meters, quick notes, GitHub contributions, RSS, AI
+  box, and Mochi.
+- **Paper bar/dock** (`vaverui-rail`) on bottom / left / right: workspaces 1–6, window
+  switcher, date-clock, quick controls, Windows-style Start menu.
+- **Start menu** (`vaverui panel apps` / `vaverui launcher`, or tap `Super`): live search
+  (name, generic name, comment, keywords, fuzzy), 12 pinned tiles from `app_menu_pinned`,
+  alphabetical list of all XDG apps, Preferences + Power footer, `↑`/`↓`/`Enter`/`Esc`
+  navigation.
+- **Paper popovers** (`vaverui-panel`): Start menu, control hub, screen recorder, volume,
+  brightness, Wi-Fi, power, theme, widgets, Docker, Smart Home, Mochi, AI chat, input.
+- **4-tab Preferences** (`vaverui-prefs`): General, Widgets, Moss, AI & Integrations —
+  including **Bar position** picker, bar label, paper opacity, theme, and scale.
+- **AI assistant** (FreeLLM/OpenAI-compatible endpoint) + optional voice commands.
+- **Screen recorder** via `gpu-screen-recorder` with audio choices *Mute / System sound /
+  System + mic*, FPS, and quality.
+- **Live themes**: switch themes in Preferences or `vaverui theme <name>`; GTK, HUD,
+  kitty, and Starship follow immediately.
+- **Config hot-reload** and **Unix socket IPC** (`vaverui status`, `vaverui panel ...`).
+- **100% open-licensed assets** (MIT / OFL / ISC / CC0).
 
-## Kebutuhan
+## Requirements
 
-- Arch Linux dengan Hyprland **0.57+** dan config Lua (`hyprland.lua`).
+- Arch Linux with Hyprland **0.57+** and Lua config (`hyprland.lua`).
 - `python3`, `python-gobject`, `gtk3`, `gtk-layer-shell`, `python-cairo`, `python-pil`,
-  `python-numpy`, `librsvg`, `rsvg-convert` (untuk aset), `fontconfig`.
-- Opsional: `kitty`, `starship`, `playerctl`, `wpctl`/`pactl`, `brightnessctl`, `nmcli`,
+  `python-numpy`, `librsvg`, `rsvg-convert` (for assets), `fontconfig`.
+- Optional: `kitty`, `starship`, `playerctl`, `wpctl`/`pactl`, `brightnessctl`, `nmcli`,
   `bluetoothctl`, `swaync`, `grim`, `slurp`, `awww`/`swww`, `gpu-screen-recorder`,
-  `wl-clipboard`, `hyprbars` (plugin titlebar).
-- `./install.sh` memeriksa dependensi inti; gunakan `--skip-checks` untuk melewati pemeriksaan.
+  `wl-clipboard`, `hyprbars` (titlebar plugin).
+- `./install.sh` checks core dependencies; use `--skip-checks` to skip the check.
 
-## Instalasi
+## Installation
 
 ```bash
-# dari repo ini (setelah dipublikasikan) atau langsung dari folder lokal
+# from this repo (once published) or straight from the local folder
 git clone https://github.com/nopvi/VaperUI.git ~/VaverUI
 cd ~/VaverUI
 ./install.sh
 ```
 
-Atau dari folder ini tanpa clone:
+Or straight from this folder without cloning:
 
 ```bash
 cd /home/nopvi/VaverUI
 ./install.sh
 ```
 
-Installer akan:
+The installer will:
 
-1. Menyalin aplikasi ke `~/.local/share/vaverui` dan wrapper ke `~/.local/bin/` (`vaverui`,
+1. Copy the app to `~/.local/share/vaverui` and wrappers to `~/.local/bin/` (`vaverui`,
    `vaverui-prefs`, `vaverui-data`, `vaverui-moss`, `vaverui-uninstall`).
-2. Memasang font OFL ke `~/.local/share/fonts/vaverui/` dan menjalankan `fc-cache`.
-3. Menyemai config di `~/.config/vaverui/` (tidak menimpa config yang sudah ada).
-4. Menulis `~/.config/hypr/vaverui.lua` dan menambahkan `require("vaverui")` ke
-   `~/.config/hypr/hyprland.lua` (dengan penanda `-- vaverui: begin/end`).
-5. Menambahkan `include vaverui-theme.conf` ke `kitty.conf` dan menyinkronkan tema
-   terminal (kitty + Starship).
+2. Install OFL fonts to `~/.local/share/fonts/vaverui/` and run `fc-cache`.
+3. Seed config in `~/.config/vaverui/` (existing config is never overwritten).
+4. Write `~/.config/hypr/vaverui.lua` and add `require("vaverui")` to
+   `~/.config/hypr/hyprland.lua` (with `-- vaverui: begin/end` markers).
+5. Add `include vaverui-theme.conf` to `kitty.conf` and sync the terminal theme
+   (kitty + Starship).
 
-Setelah terpasang, mulai daemon tanpa menunggu relogin:
+After installing, start the daemon without waiting to log in again:
 
 ```bash
 ~/.local/bin/vaverui --daemon &
 ```
 
-atau reload Hyprland (`hyprctl reload`); fragmen `vaverui.lua` akan menjalankan daemon saat
-`hyprland.start`. Bila masih ada daemon lama (`forest_mint`), hentikan dulu atau nonaktifkan
-baris `require("forest-mint")` di `hyprland.lua`.
+or reload Hyprland (`hyprctl reload`); the `vaverui.lua` fragment starts the daemon on
+`hyprland.start`. If an old daemon is still running (`forest_mint`), stop it first or
+disable the `require("forest-mint")` line in `hyprland.lua`.
 
-## Menggunakan bar di bawah
+## Using the bottom bar
 
-- Default baru: `"rail_position": "bottom"` di `~/.config/vaverui/config.json`.
-- Ubah lewat GUI: `vaverui prefs` → tab **General** → **Bar position** → pilih
-  *Bottom dock* / *Left edge* / *Right edge* → **Save & Apply**. HUD langsung dibangun ulang.
-- Ubah lewat CLI:
+- New default: `"rail_position": "bottom"` in `~/.config/vaverui/config.json`.
+- Change via GUI: `vaverui prefs` → **General** tab → **Bar position** → choose
+  *Bottom dock* / *Left edge* / *Right edge* → **Save & Apply**. The HUD rebuilds
+  immediately.
+- Change via CLI:
 
 ```bash
-vaverui-prefs             # buka jendela preferensi (atau: vaverui prefs)
-vaverui panel theme       # buka pemilih tema cepat
-vaverui toggle-rail       # sembunyikan / tampilkan bar
+vaverui-prefs             # open the preferences window (or: vaverui prefs)
+vaverui panel theme       # open the quick theme picker
+vaverui toggle-rail       # hide / show the bar
 ```
 
-Atau edit langsung `~/.config/vaverui/config.json` (tersimpan otomatis tanpa restart):
+Or edit `~/.config/vaverui/config.json` directly (auto-reloaded without restart):
 
 ```json
 { "rail_position": "bottom", "rail_label": "VAVERUI • ANIME PAPER" }
 ```
 
-Saat bar berada di bawah, seluruh kolom HUD, kotak AI, Mochi, dan toast bergeser naik di atas
-strip 54 px; popover kontrol muncul di atas klaster kanan bar. Saat bar dikembalikan ke
-kiri/kanan, ia kembali menjadi *paper bookmark* vertikal dengan label tulisan tangan yang
-diputar 90°.
+When the bar is at the bottom, the whole HUD column, AI box, Mochi, and toasts shift up
+above the 54 px strip; control popovers appear above the right cluster of the bar. When
+the bar returns to left/right, it becomes a vertical *paper bookmark* with a handwritten
+label rotated 90°.
 
-## Perintah CLI
+## CLI commands
 
 ```bash
-vaverui --daemon                     # jalankan HUD + bar
-vaverui status                       # status JSON daemon
+vaverui --daemon                     # start HUD + bar
+vaverui status                       # daemon JSON status
 vaverui toggle-ai | toggle-focus | toggle-widgets | toggle-moss | toggle-rail
 vaverui panel apps|hub|recorder|volume|brightness|wifi|power|theme|widgets|docker|smarthome|moss|ai
-vaverui launcher                     # Start menu ala Windows (sama dengan: vaverui panel apps)
-vaverui prefs                        # jendela Preferences
-vaverui panel theme                  # pemilih tema (anime-paper, sakura-letter, ...)
-vaverui wallpaper [path]             # pasang + simpan wallpaper (dipakai ulang saat login; default anime-paper)
+vaverui launcher                     # Windows-style Start menu (same as: vaverui panel apps)
+vaverui prefs                        # Preferences window
+vaverui panel theme                  # theme picker (anime-paper, sakura-letter, ...)
+vaverui wallpaper [path]             # set + save wallpaper (restored at login; default anime-paper)
 vaverui record [stop|pause|resume|status|mute|system|both]
 vaverui moss pet|dance|walk|status
-vaverui input <todo|note|agenda>     # tambah item lewat input popover
-vaverui toast "pesan"                # tampilkan toast HUD
-vaverui reload                       # muat ulang config.json + tema
-vaverui stop                         # hentikan daemon
-vaverui --list-commands              # daftar lengkap perintah IPC/CLI
+vaverui input <todo|note|agenda>     # add an item via the input popover
+vaverui toast "message"              # show a HUD toast
+vaverui reload                       # reload config.json + theme
+vaverui stop                         # stop the daemon
+vaverui --list-commands              # full list of IPC/CLI commands
 ```
 
-Tap tombol `Super` (Windows key) membuka/menutup Start menu. Contoh pintasan Hyprland yang
-dipasang fragmen: `SUPER + ALT + Space` (Start menu / `vaverui launcher`), `A` (AI),
-`F` (focus), `H` (widget), `R` (control hub), `P` (preferensi), `M` (pet Mochi), `comma`
-(volume). Di konfigurasi live ini, `SUPER + R` juga diarahkan ke `vaverui launcher`.
+Tap `Super` (Windows key) to toggle the Start menu. Example Hyprland shortcuts installed by
+the fragment: `SUPER + ALT + Space` (Start menu / `vaverui launcher`), `A` (AI),
+`F` (focus), `H` (widgets), `R` (control hub), `P` (preferences), `M` (Mochi pet), `comma`
+(volume). In the live config, `SUPER + R` is also mapped to `vaverui launcher`.
 
-Pilihan `vaverui wallpaper [path]` disimpan ke `wallpaper_path` di
-`~/.config/vaverui/config.json`; daemon VaverUI menyalakan `awww-daemon`/`swww-daemon`
-sendiri dan menerapkan ulang wallpaper itu setiap login, jadi tidak kembali ke wallpaper
-lama setelah reboot. Jika bermigrasi dari Noctalia/MYWIFEUI, pastikan skrip lama
-`~/.config/hypr/scripts/autostart.sh` dan `reload-theme.sh` tidak lagi memanggil `awww img`
-dengan state lama `~/.local/state/mywife-theme/wallpaper`.
+The `vaverui wallpaper [path]` choice is stored in `wallpaper_path` in
+`~/.config/vaverui/config.json`; the VaverUI daemon starts `awww-daemon`/`swww-daemon`
+itself and reapplies that wallpaper at every login, so it won't revert to the old
+wallpaper after reboot. If migrating from Noctalia/MYWIFEUI, make sure the legacy scripts
+`~/.config/hypr/scripts/autostart.sh` and `reload-theme.sh` no longer call `awww img` with
+the old state at `~/.local/state/mywife-theme/wallpaper`.
 
-## Konfigurasi utama
+## Main configuration
 
 `~/.config/vaverui/config.json` (hot-reload):
 
-| Key | Default | Keterangan |
+| Key | Default | Description |
 | --- | --- | --- |
 | `theme` | `anime-paper` | `anime-paper`, `sakura-letter`, `matcha-sketch`, `midnight-manga`, `blueprint-sky`, `auto` |
 | `rail_position` | `bottom` | `bottom` (dock) · `left` · `right` |
-| `rail_label` | `VAVERUI • ANIME PAPER` | label tulisan tangan pada bar |
-| `app_menu_pinned` | 12 app (Firefox, Chrome, kitty, Files, ...) | daftar desktop ID/nama untuk tile pinned Start menu; sisanya mengisi otomatis |
-| `surface_opacity` | `0.8` | opasitas kartu kertas HUD |
-| `city` | `Pune` | kota cuaca Open-Meteo |
-| `github_username` | `nopvi` | widget kontribusi GitHub |
-| `moss` | `{"name":"Mochi","species":"mochi","skin":"paper-cream",...}` | kompanion Mochi |
-| `moss_enabled` | `true` | tampilkan Mochi |
-| `widgets` | semua `true` | matikan widget tertentu dengan `false` |
-| `recorder_audio` | `system` | `mute` / `system` / `both` |
+| `rail_label` | `VAVERUI • ANIME PAPER` | handwritten label on the bar |
+| `app_menu_pinned` | 12 apps (Firefox, Chrome, kitty, Files, ...) | list of desktop IDs/names for pinned Start menu tiles; the rest fill in automatically |
+| `surface_opacity` | `0.8` | paper card opacity in the HUD |
+| `city` | `Pune` | Open-Meteo weather city |
+| `github_username` | `nopvi` | GitHub contributions widget |
+| `moss` | `{"name":"Mochi","species":"mochi","skin":"paper-cream",...}` | Mochi companion |
+| `moss_enabled` | `true` | show Mochi |
+| `widgets` | all `true` | turn individual widgets off with `false` |
+| `recorder_audio` | `system` | audio source for screen recording: `mute` / `system` / `both` |
 
-## Backup sebelum perubahan
+## Backup before the changes
 
-Sebelum VaverUI dipasang, konfigurasi desktop dan repo lama dicadangkan ke:
+Before VaverUI was installed, the desktop configs and old repo were backed up to:
 
 ```
 /home/nopvi/Backups/pre-vaverui-20261224-051550/
 ```
 
-Isinya: `desktop-configs.tar.zst` (config desktop), `forest-mint-hyprland-repo.tar.zst`
-(repo lama), `screenshot-before.png`, JSON `hyprctl`, daftar paket/font, dan `SHA256SUMS`.
-Untuk memulihkan:
+It contains: `desktop-configs.tar.zst` (desktop configs), `forest-mint-hyprland-repo.tar.zst`
+(old repo), `screenshot-before.png`, `hyprctl` JSON, package/font lists, and
+`SHA256SUMS`. To restore:
 
 ```bash
-# pulihkan config desktop (hati-hati: menimpa config saat ini)
+# restore desktop configs (careful: overwrites current config)
 cd /home/nopvi/Backups/pre-vaverui-20261224-051550
 sha256sum -c SHA256SUMS
 tar --zstd -xf desktop-configs.tar.zst -C ~
-# pulihkan repo lama bila perlu
+# restore the old repo if needed
 tar --zstd -xf forest-mint-hyprland-repo.tar.zst -C /home/nopvi
 ```
 
-Repo asli `/home/nopvi/forest-mint-hyprland` tetap utuh di commit `bada2df`.
+The original repo `/home/nopvi/forest-mint-hyprland` is still intact at commit `bada2df`.
 
 ## Uninstall
 
 ```bash
 vaverui-uninstall
-# atau
+# or
 ~/.local/share/vaverui/uninstall.sh
 ```
 
-Uninstaller menghapus paket, wrapper, font VaverUI, fragmen `vaverui.lua`, baris
-`require("vaverui")`, include kitty, dan (opsional) config `~/.config/vaverui`.
+The uninstaller removes the package, wrappers, VaverUI fonts, the `vaverui.lua` fragment,
+the `require("vaverui")` line, the kitty include, and (optionally) `~/.config/vaverui`.
 
-## Struktur repositori
+## Repository structure
 
 ```
-vaverui/            paket Python: app, hud, rail, panels, prefs, themes, terminal, moss_render, ...
-assets/             wallpaper, tekstur kertas, washi, ikon Lucide, font OFL, ikon cuaca, art CC0
-bin/                wrapper: vaverui, vaverui-prefs, vaverui-data, vaverui-moss
-hypr/               fragmen Hyprland vaverui.lua + skrip build hyprbars
-data/               agenda.ics, todos.json, notes.json, memory.json contoh
-docs/               situs pameran statis + screenshot
-tests/              test suite unittest (47 tes)
-tools/              build_wallpaper.py (regenerasi wallpaper/overlay/stiker)
-install.sh          installer idempoten
+vaverui/            Python package: app, hud, rail, panels, prefs, themes, terminal, moss_render, ...
+assets/             wallpaper, paper textures, washi, Lucide icons, OFL fonts, weather icons, CC0 art
+bin/                wrappers: vaverui, vaverui-prefs, vaverui-data, vaverui-moss
+hypr/               Hyprland fragment vaverui.lua + hyprbars build script
+data/               sample agenda.ics, todos.json, notes.json, memory.json
+docs/               static showcase site + screenshots
+tests/              unittest suite (48 tests)
+tools/              build_wallpaper.py (regenerate wallpaper/overlays/stickers)
+install.sh          idempotent installer
 uninstall.sh        uninstaller
-config.json         konfigurasi default
-ASSETS.md           manifest & atribusi aset
+config.json         default configuration
+ASSETS.md           asset manifest & attribution
 LICENSE             MIT (EnKIUI © 2026 Chetan Upare; VaverUI © 2026 nopvi)
 ```
 
-## Lisensi & kredit
+## License & credits
 
-- **Kode:** MIT — lihat [`LICENSE`](LICENSE).
-- **Fork dari:** [EnKIUI](https://github.com/nopvi/EnKIUI) oleh Chetan Upare (MIT).
-- **Font:** Zen Maru Gothic, Kalam, Shippori Mincho — SIL OFL 1.1.
-- **Ikon:** Lucide — ISC.
-- **Tekstur kertas:** ambientCG — CC0.
-- **Ilustrasi stiker:** Anime girl oleh publicdomainq.net via Wikimedia Commons — CC0.
-- Detail lengkap: [`ASSETS.md`](ASSETS.md).
+- **Code:** MIT — see [`LICENSE`](LICENSE).
+- **Forked from:** [EnKIUI](https://github.com/nopvi/EnKIUI) by Chetan Upare (MIT).
+- **Fonts:** Zen Maru Gothic, Kalam, Shippori Mincho — SIL OFL 1.1.
+- **Icons:** Lucide — ISC.
+- **Paper textures:** ambientCG — CC0.
+- **Sticker illustration:** Anime girl by publicdomainq.net via Wikimedia Commons — CC0.
+- Full details: [`ASSETS.md`](ASSETS.md).
