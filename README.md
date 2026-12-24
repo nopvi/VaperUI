@@ -96,7 +96,7 @@ Repo lama `forest-mint-hyprland` / EnKIUI tidak diubah; VaverUI adalah repositor
 
 ```bash
 # dari repo ini (setelah dipublikasikan) atau langsung dari folder lokal
-git clone https://github.com/nopvi/VaverUI.git ~/VaverUI
+git clone https://github.com/nopvi/VaperUI.git ~/VaverUI
 cd ~/VaverUI
 ./install.sh
 ```
